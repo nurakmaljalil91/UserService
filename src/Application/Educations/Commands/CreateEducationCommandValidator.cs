@@ -1,4 +1,5 @@
 #nullable enable
+using Application.Common.Validation;
 using FluentValidation;
 
 namespace Application.Educations.Commands;
@@ -19,9 +20,6 @@ public class CreateEducationCommandValidator : AbstractValidator<CreateEducation
     /// </summary>
     public CreateEducationCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("User id is required.");
-
         RuleFor(x => x.Institution)
             .NotEmpty().WithMessage("Institution is required.")
             .MaximumLength(MaxInstitutionLength).WithMessage($"Institution must not exceed {MaxInstitutionLength} characters.");
@@ -44,5 +42,9 @@ public class CreateEducationCommandValidator : AbstractValidator<CreateEducation
         RuleFor(x => x.Description)
             .MaximumLength(MaxDescriptionLength).When(x => x.Description != null)
             .WithMessage($"Description must not exceed {MaxDescriptionLength} characters.");
+
+        RuleFor(x => x.EndDate)
+            .Must((command, endDate) => DateRangeRules.IsEndOnOrAfterStart(command.StartDate, endDate))
+            .WithMessage(DateRangeRules.EndBeforeStartMessage);
     }
 }

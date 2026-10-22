@@ -1,10 +1,12 @@
 #nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
 using Domain.Common;
 using Mediator;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.Educations.Commands;
 
@@ -14,14 +16,17 @@ namespace Application.Educations.Commands;
 public class DeleteEducationCommandHandler : IRequestHandler<DeleteEducationCommand, BaseResponse<string>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteEducationCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public DeleteEducationCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user.</param>
+    public DeleteEducationCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -32,7 +37,10 @@ public class DeleteEducationCommandHandler : IRequestHandler<DeleteEducationComm
     /// <returns>A confirmation message response.</returns>
     public async Task<BaseResponse<string>> Handle(DeleteEducationCommand request, CancellationToken cancellationToken)
     {
-        var education = await _context.Educations.FindAsync(new object[] { request.Id }, cancellationToken);
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
+        var education = await _context.Educations
+            .FirstOrDefaultAsync(x => x.Id == request.Id && x.UserId == userId, cancellationToken);
         if (education == null)
         {
             throw new NotFoundException(nameof(Domain.Entities.Education), request.Id.ToString());

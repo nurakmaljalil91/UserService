@@ -23,15 +23,15 @@ public class CreateWorkExperienceCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateWorkExperienceCommandHandler(context, new TestClockService());
+        var handler = new CreateWorkExperienceCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateWorkExperienceCommand
         {
-            UserId = user.Id,
             Company = " Cerxos ",
             Position = " CTO ",
             StartDate = "2020-01-01",
-            Location = " Kuala Lumpur "
+            Location = " Kuala Lumpur ",
+            Department = " Engineering "
         }, CancellationToken.None);
 
         Assert.True(result.Success);
@@ -43,6 +43,7 @@ public class CreateWorkExperienceCommandHandlerTests
         Assert.Equal(new LocalDate(2020, 1, 1), workExperience.StartDate);
         Assert.Null(workExperience.EndDate);
         Assert.Equal("Kuala Lumpur", workExperience.Location);
+        Assert.Equal("Engineering", workExperience.Department);
     }
 
     /// <summary>
@@ -52,11 +53,10 @@ public class CreateWorkExperienceCommandHandlerTests
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateWorkExperienceCommandHandler(context, new TestClockService());
+        var handler = new CreateWorkExperienceCommandHandler(context, new TestClockService(), new TestUser { UserId = Guid.NewGuid() });
 
         var result = await handler.Handle(new CreateWorkExperienceCommand
         {
-            UserId = Guid.NewGuid(),
             Company = "Cerxos",
             Position = "Developer",
             StartDate = "2020-01-01"
@@ -77,11 +77,10 @@ public class CreateWorkExperienceCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateWorkExperienceCommandHandler(context, new TestClockService());
+        var handler = new CreateWorkExperienceCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateWorkExperienceCommand
         {
-            UserId = user.Id,
             Company = "Cerxos",
             Position = "CTO",
             StartDate = "not-a-date"

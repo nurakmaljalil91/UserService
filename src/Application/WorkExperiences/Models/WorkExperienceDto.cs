@@ -33,6 +33,7 @@ public sealed record WorkExperienceDto
         EndDate = workExperience.EndDate?.ToString(DateFormat, CultureInfo.InvariantCulture);
         Description = workExperience.Description;
         Location = workExperience.Location;
+        Department = workExperience.Department;
     }
 
     /// <summary>
@@ -74,4 +75,9 @@ public sealed record WorkExperienceDto
     /// Gets the location of the workplace.
     /// </summary>
     public string? Location { get; init; }
+
+    /// <summary>
+    /// Gets the department or team within the organisation.
+    /// </summary>
+    public string? Department { get; init; }
 }

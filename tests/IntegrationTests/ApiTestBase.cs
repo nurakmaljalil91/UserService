@@ -650,4 +650,31 @@ public abstract class ApiTestBase
         /// </summary>
         public string? Description { get; set; }
     }
+
+
+    /// <summary>
+    /// Represents the fields shared by work experience, education, skill and project responses.
+    /// </summary>
+    protected sealed class CareerRecordResponse
+    {
+        /// <summary>
+        /// Gets or sets the unique identifier of the record.
+        /// </summary>
+        public Guid Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the owning user identifier.
+        /// </summary>
+        public Guid UserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the end date, when the record has one.
+        /// </summary>
+        public string? EndDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the department (work experience only).
+        /// </summary>
+        public string? Department { get; set; }
+    }
 }

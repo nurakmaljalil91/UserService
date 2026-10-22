@@ -33,7 +33,7 @@ public class UpdateEducationCommandHandlerTests
         context.Educations.Add(education);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateEducationCommandHandler(context, new TestClockService());
+        var handler = new UpdateEducationCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateEducationCommand
         {
@@ -54,7 +54,7 @@ public class UpdateEducationCommandHandlerTests
     public async Task Handle_WhenEducationNotFound_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateEducationCommandHandler(context, new TestClockService());
+        var handler = new UpdateEducationCommandHandler(context, new TestClockService(), new TestUser { UserId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new UpdateEducationCommand
         {
@@ -84,7 +84,7 @@ public class UpdateEducationCommandHandlerTests
         context.Educations.Add(education);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateEducationCommandHandler(context, new TestClockService());
+        var handler = new UpdateEducationCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateEducationCommand
         {

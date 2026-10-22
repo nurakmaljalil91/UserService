@@ -44,13 +44,12 @@ public sealed class WorkExperiencesController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all work experience records for a specific user.
+    /// Retrieves all work experiences owned by the current user.
     /// </summary>
-    /// <param name="userId">The user identifier.</param>
     /// <returns>A <see cref="BaseResponse{T}"/> containing a list of <see cref="WorkExperienceDto"/> objects.</returns>
-    [HttpGet("user/{userId:guid}")]
-    public async Task<ActionResult<BaseResponse<IEnumerable<WorkExperienceDto>>>> GetWorkExperiencesByUserId(Guid userId)
-        => Ok(await _mediator.Send(new GetWorkExperiencesByUserIdQuery { UserId = userId }));
+    [HttpGet("me")]
+    public async Task<ActionResult<BaseResponse<IEnumerable<WorkExperienceDto>>>> GetMyWorkExperiences()
+        => Ok(await _mediator.Send(new GetMyWorkExperiencesQuery()));
 
     /// <summary>
     /// Retrieves a work experience record by its unique identifier.

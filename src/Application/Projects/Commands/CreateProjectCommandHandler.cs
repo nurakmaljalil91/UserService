@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Interfaces;
@@ -16,6 +17,7 @@ namespace Application.Projects.Commands;
 public class CreateProjectCommandHandler : IRequestHandler<CreateProjectCommand, BaseResponse<ProjectDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
     private readonly IClockService _clockService;
 
     /// <summary>
@@ -23,9 +25,11 @@ public class CreateProjectCommandHandler : IRequestHandler<CreateProjectCommand,
     /// </summary>
     /// <param name="context">The application database context.</param>
     /// <param name="clockService">The clock service for parsing dates.</param>
-    public CreateProjectCommandHandler(IApplicationDbContext context, IClockService clockService)
+    /// <param name="user">The current user.</param>
+    public CreateProjectCommandHandler(IApplicationDbContext context, IClockService clockService, IUser user)
     {
         _context = context;
+        _user = user;
         _clockService = clockService;
     }
 
@@ -37,7 +41,9 @@ public class CreateProjectCommandHandler : IRequestHandler<CreateProjectCommand,
     /// <returns>The created project record response.</returns>
     public async Task<BaseResponse<ProjectDto>> Handle(CreateProjectCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId, cancellationToken);
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
+        var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
         {
             return BaseResponse<ProjectDto>.Fail("User does not exist.");
@@ -69,7 +75,7 @@ public class CreateProjectCommandHandler : IRequestHandler<CreateProjectCommand,
 
         var project = new Project
         {
-            UserId = request.UserId,
+            UserId = userId,
             Title = request.Title.Trim(),
             Description = request.Description?.Trim(),
             StartDate = startDate,

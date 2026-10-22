@@ -16,9 +16,6 @@ public class CreateSkillCommandValidator : AbstractValidator<CreateSkillCommand>
     /// </summary>
     public CreateSkillCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("User id is required.");
-
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Skill name is required.")
             .MaximumLength(MaxNameLength).WithMessage($"Skill name must not exceed {MaxNameLength} characters.");

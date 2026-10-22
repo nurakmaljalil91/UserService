@@ -34,7 +34,7 @@ public class DeleteEducationCommandHandlerTests
         context.Educations.Add(education);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteEducationCommandHandler(context);
+        var handler = new DeleteEducationCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteEducationCommand { Id = education.Id }, CancellationToken.None);
 
@@ -49,7 +49,7 @@ public class DeleteEducationCommandHandlerTests
     public async Task Handle_WhenEducationNotFound_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteEducationCommandHandler(context);
+        var handler = new DeleteEducationCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<NotFoundException>(() =>
             handler.Handle(new DeleteEducationCommand { Id = Guid.NewGuid() }, CancellationToken.None));

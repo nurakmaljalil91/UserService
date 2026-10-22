@@ -44,13 +44,12 @@ public sealed class SkillsController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all skills for a specific user.
+    /// Retrieves all skills owned by the current user.
     /// </summary>
-    /// <param name="userId">The user identifier.</param>
     /// <returns>A <see cref="BaseResponse{T}"/> containing a list of <see cref="SkillDto"/> objects.</returns>
-    [HttpGet("user/{userId:guid}")]
-    public async Task<ActionResult<BaseResponse<IEnumerable<SkillDto>>>> GetSkillsByUserId(Guid userId)
-        => Ok(await _mediator.Send(new GetSkillsByUserIdQuery { UserId = userId }));
+    [HttpGet("me")]
+    public async Task<ActionResult<BaseResponse<IEnumerable<SkillDto>>>> GetMySkills()
+        => Ok(await _mediator.Send(new GetMySkillsQuery()));
 
     /// <summary>
     /// Retrieves a skill by its unique identifier.

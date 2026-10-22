@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Exceptions;
@@ -16,14 +17,17 @@ namespace Application.Skills.Commands;
 public class UpdateSkillCommandHandler : IRequestHandler<UpdateSkillCommand, BaseResponse<SkillDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateSkillCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public UpdateSkillCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user.</param>
+    public UpdateSkillCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -34,8 +38,10 @@ public class UpdateSkillCommandHandler : IRequestHandler<UpdateSkillCommand, Bas
     /// <returns>The updated skill response.</returns>
     public async Task<BaseResponse<SkillDto>> Handle(UpdateSkillCommand request, CancellationToken cancellationToken)
     {
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
         var skill = await _context.Skills
-            .FirstOrDefaultAsync(s => s.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(s => s.Id == request.Id && s.UserId == userId, cancellationToken);
 
         if (skill == null)
         {

@@ -1,4 +1,5 @@
 #nullable enable
+using Application.Common.Validation;
 using FluentValidation;
 
 namespace Application.Projects.Commands;
@@ -18,9 +19,6 @@ public class CreateProjectCommandValidator : AbstractValidator<CreateProjectComm
     /// </summary>
     public CreateProjectCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("User id is required.");
-
         RuleFor(x => x.Title)
             .NotEmpty().WithMessage("Title is required.")
             .MaximumLength(MaxTitleLength).WithMessage($"Title must not exceed {MaxTitleLength} characters.");
@@ -36,5 +34,9 @@ public class CreateProjectCommandValidator : AbstractValidator<CreateProjectComm
         RuleFor(x => x.TechStack)
             .MaximumLength(MaxTechStackLength).When(x => x.TechStack != null)
             .WithMessage($"Tech stack must not exceed {MaxTechStackLength} characters.");
+
+        RuleFor(x => x.EndDate)
+            .Must((command, endDate) => DateRangeRules.IsEndOnOrAfterStart(command.StartDate, endDate))
+            .WithMessage(DateRangeRules.EndBeforeStartMessage);
     }
 }

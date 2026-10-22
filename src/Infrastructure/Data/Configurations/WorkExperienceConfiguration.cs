@@ -41,6 +41,9 @@ public class WorkExperienceConfiguration : IEntityTypeConfiguration<WorkExperien
         builder.Property(w => w.Location)
             .HasMaxLength(200);
 
+        builder.Property(w => w.Department)
+            .HasMaxLength(150);
+
         builder.HasOne(w => w.User)
             .WithMany(u => u.WorkExperiences)
             .HasForeignKey(w => w.UserId)

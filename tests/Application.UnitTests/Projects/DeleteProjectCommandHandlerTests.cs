@@ -27,7 +27,7 @@ public class DeleteProjectCommandHandlerTests
         context.Projects.Add(project);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteProjectCommandHandler(context);
+        var handler = new DeleteProjectCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteProjectCommand { Id = project.Id }, CancellationToken.None);
 
@@ -42,7 +42,7 @@ public class DeleteProjectCommandHandlerTests
     public async Task Handle_WhenProjectNotFound_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteProjectCommandHandler(context);
+        var handler = new DeleteProjectCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<NotFoundException>(() =>
             handler.Handle(new DeleteProjectCommand { Id = Guid.NewGuid() }, CancellationToken.None));

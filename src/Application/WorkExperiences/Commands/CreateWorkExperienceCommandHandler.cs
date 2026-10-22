@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Interfaces;
@@ -16,6 +17,7 @@ namespace Application.WorkExperiences.Commands;
 public class CreateWorkExperienceCommandHandler : IRequestHandler<CreateWorkExperienceCommand, BaseResponse<WorkExperienceDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
     private readonly IClockService _clockService;
 
     /// <summary>
@@ -23,9 +25,11 @@ public class CreateWorkExperienceCommandHandler : IRequestHandler<CreateWorkExpe
     /// </summary>
     /// <param name="context">The application database context.</param>
     /// <param name="clockService">The clock service for parsing dates.</param>
-    public CreateWorkExperienceCommandHandler(IApplicationDbContext context, IClockService clockService)
+    /// <param name="user">The current user.</param>
+    public CreateWorkExperienceCommandHandler(IApplicationDbContext context, IClockService clockService, IUser user)
     {
         _context = context;
+        _user = user;
         _clockService = clockService;
     }
 
@@ -37,7 +41,9 @@ public class CreateWorkExperienceCommandHandler : IRequestHandler<CreateWorkExpe
     /// <returns>The created work experience record response.</returns>
     public async Task<BaseResponse<WorkExperienceDto>> Handle(CreateWorkExperienceCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId, cancellationToken);
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
+        var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
         {
             return BaseResponse<WorkExperienceDto>.Fail("User does not exist.");
@@ -63,13 +69,14 @@ public class CreateWorkExperienceCommandHandler : IRequestHandler<CreateWorkExpe
 
         var workExperience = new WorkExperience
         {
-            UserId = request.UserId,
+            UserId = userId,
             Company = request.Company.Trim(),
             Position = request.Position.Trim(),
             StartDate = startDateParsed.Value,
             EndDate = endDate,
             Description = request.Description?.Trim(),
-            Location = request.Location?.Trim()
+            Location = request.Location?.Trim(),
+            Department = request.Department?.Trim()
         };
 
         _context.WorkExperiences.Add(workExperience);

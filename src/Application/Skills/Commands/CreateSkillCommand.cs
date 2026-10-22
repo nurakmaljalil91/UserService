@@ -12,11 +12,6 @@ namespace Application.Skills.Commands;
 public class CreateSkillCommand : IRequest<BaseResponse<SkillDto>>
 {
     /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
-
-    /// <summary>
     /// Gets or sets the name of the skill.
     /// </summary>
     public string Name { get; set; } = string.Empty;

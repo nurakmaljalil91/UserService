@@ -34,18 +34,20 @@ public class UpdateWorkExperienceCommandHandlerTests
         context.WorkExperiences.Add(workExperience);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateWorkExperienceCommandHandler(context, new TestClockService());
+        var handler = new UpdateWorkExperienceCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateWorkExperienceCommand
         {
             Id = workExperience.Id,
             Company = " New Corp ",
-            Position = " Senior Developer "
+            Position = " Senior Developer ",
+            Department = " Platform "
         }, CancellationToken.None);
 
         Assert.True(result.Success);
         Assert.Equal("New Corp", result.Data?.Company);
         Assert.Equal("Senior Developer", result.Data?.Position);
+        Assert.Equal("Platform", result.Data?.Department);
     }
 
     /// <summary>
@@ -55,7 +57,7 @@ public class UpdateWorkExperienceCommandHandlerTests
     public async Task Handle_WhenWorkExperienceNotFound_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateWorkExperienceCommandHandler(context, new TestClockService());
+        var handler = new UpdateWorkExperienceCommandHandler(context, new TestClockService(), new TestUser { UserId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new UpdateWorkExperienceCommand
         {
@@ -86,7 +88,7 @@ public class UpdateWorkExperienceCommandHandlerTests
         context.WorkExperiences.Add(workExperience);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateWorkExperienceCommandHandler(context, new TestClockService());
+        var handler = new UpdateWorkExperienceCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateWorkExperienceCommand
         {

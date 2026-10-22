@@ -22,11 +22,10 @@ public class CreateSkillCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateSkillCommandHandler(context);
+        var handler = new CreateSkillCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateSkillCommand
         {
-            UserId = user.Id,
             Name = " C# ",
             Proficiency = " Expert ",
             YearsOfExperience = 5
@@ -48,11 +47,10 @@ public class CreateSkillCommandHandlerTests
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateSkillCommandHandler(context);
+        var handler = new CreateSkillCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var result = await handler.Handle(new CreateSkillCommand
         {
-            UserId = Guid.NewGuid(),
             Name = "C#"
         }, CancellationToken.None);
 

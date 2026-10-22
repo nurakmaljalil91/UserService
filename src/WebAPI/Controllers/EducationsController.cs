@@ -44,13 +44,12 @@ public sealed class EducationsController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all education records for a specific user.
+    /// Retrieves all educations owned by the current user.
     /// </summary>
-    /// <param name="userId">The user identifier.</param>
     /// <returns>A <see cref="BaseResponse{T}"/> containing a list of <see cref="EducationDto"/> objects.</returns>
-    [HttpGet("user/{userId:guid}")]
-    public async Task<ActionResult<BaseResponse<IEnumerable<EducationDto>>>> GetEducationsByUserId(Guid userId)
-        => Ok(await _mediator.Send(new GetEducationsByUserIdQuery { UserId = userId }));
+    [HttpGet("me")]
+    public async Task<ActionResult<BaseResponse<IEnumerable<EducationDto>>>> GetMyEducations()
+        => Ok(await _mediator.Send(new GetMyEducationsQuery()));
 
     /// <summary>
     /// Retrieves an education record by its unique identifier.

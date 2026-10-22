@@ -44,13 +44,12 @@ public sealed class ProjectsController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all projects for a specific user.
+    /// Retrieves all projects owned by the current user.
     /// </summary>
-    /// <param name="userId">The user identifier.</param>
     /// <returns>A <see cref="BaseResponse{T}"/> containing a list of <see cref="ProjectDto"/> objects.</returns>
-    [HttpGet("user/{userId:guid}")]
-    public async Task<ActionResult<BaseResponse<IEnumerable<ProjectDto>>>> GetProjectsByUserId(Guid userId)
-        => Ok(await _mediator.Send(new GetProjectsByUserIdQuery { UserId = userId }));
+    [HttpGet("me")]
+    public async Task<ActionResult<BaseResponse<IEnumerable<ProjectDto>>>> GetMyProjects()
+        => Ok(await _mediator.Send(new GetMyProjectsQuery()));
 
     /// <summary>
     /// Retrieves a project by its unique identifier.

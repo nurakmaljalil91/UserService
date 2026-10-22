@@ -26,7 +26,7 @@ public class UpdateSkillCommandHandlerTests
         context.Skills.Add(skill);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateSkillCommandHandler(context);
+        var handler = new UpdateSkillCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateSkillCommand
         {
@@ -49,7 +49,7 @@ public class UpdateSkillCommandHandlerTests
     public async Task Handle_WhenSkillNotFound_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateSkillCommandHandler(context);
+        var handler = new UpdateSkillCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new UpdateSkillCommand
         {

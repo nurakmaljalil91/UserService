@@ -45,4 +45,9 @@ public class UpdateWorkExperienceCommand : IRequest<BaseResponse<WorkExperienceD
     /// Gets or sets the location of the workplace.
     /// </summary>
     public string? Location { get; set; }
+
+    /// <summary>
+    /// Gets or sets the department or team within the organisation.
+    /// </summary>
+    public string? Department { get; set; }
 }

@@ -12,11 +12,6 @@ namespace Application.Projects.Commands;
 public class CreateProjectCommand : IRequest<BaseResponse<ProjectDto>>
 {
     /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
-
-    /// <summary>
     /// Gets or sets the title of the project.
     /// </summary>
     public string Title { get; set; } = string.Empty;

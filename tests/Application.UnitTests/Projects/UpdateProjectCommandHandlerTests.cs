@@ -26,7 +26,7 @@ public class UpdateProjectCommandHandlerTests
         context.Projects.Add(project);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateProjectCommandHandler(context, new TestClockService());
+        var handler = new UpdateProjectCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateProjectCommand
         {
@@ -47,7 +47,7 @@ public class UpdateProjectCommandHandlerTests
     public async Task Handle_WhenProjectNotFound_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateProjectCommandHandler(context, new TestClockService());
+        var handler = new UpdateProjectCommandHandler(context, new TestClockService(), new TestUser { UserId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new UpdateProjectCommand
         {
@@ -71,7 +71,7 @@ public class UpdateProjectCommandHandlerTests
         context.Projects.Add(project);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateProjectCommandHandler(context, new TestClockService());
+        var handler = new UpdateProjectCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateProjectCommand
         {

@@ -12,6 +12,7 @@ public class UpdateWorkExperienceCommandValidator : AbstractValidator<UpdateWork
     private const int MaxPositionLength = 150;
     private const int MaxDescriptionLength = 2000;
     private const int MaxLocationLength = 200;
+    private const int MaxDepartmentLength = 150;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateWorkExperienceCommandValidator"/> class.
@@ -38,5 +39,9 @@ public class UpdateWorkExperienceCommandValidator : AbstractValidator<UpdateWork
         RuleFor(x => x.Location)
             .MaximumLength(MaxLocationLength).When(x => x.Location != null)
             .WithMessage($"Location must not exceed {MaxLocationLength} characters.");
+
+        RuleFor(x => x.Department)
+            .MaximumLength(MaxDepartmentLength).When(x => x.Department != null)
+            .WithMessage($"Department must not exceed {MaxDepartmentLength} characters.");
     }
 }

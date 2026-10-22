@@ -12,11 +12,6 @@ namespace Application.WorkExperiences.Commands;
 public class CreateWorkExperienceCommand : IRequest<BaseResponse<WorkExperienceDto>>
 {
     /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
-
-    /// <summary>
     /// Gets or sets the name of the company or organisation.
     /// </summary>
     public string Company { get; set; } = string.Empty;
@@ -45,4 +40,9 @@ public class CreateWorkExperienceCommand : IRequest<BaseResponse<WorkExperienceD
     /// Gets or sets the location of the workplace.
     /// </summary>
     public string? Location { get; set; }
+
+    /// <summary>
+    /// Gets or sets the department or team within the organisation.
+    /// </summary>
+    public string? Department { get; set; }
 }

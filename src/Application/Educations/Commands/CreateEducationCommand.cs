@@ -12,11 +12,6 @@ namespace Application.Educations.Commands;
 public class CreateEducationCommand : IRequest<BaseResponse<EducationDto>>
 {
     /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
-
-    /// <summary>
     /// Gets or sets the name of the educational institution.
     /// </summary>
     public string Institution { get; set; } = string.Empty;

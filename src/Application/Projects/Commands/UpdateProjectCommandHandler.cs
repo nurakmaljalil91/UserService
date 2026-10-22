@@ -1,4 +1,6 @@
 #nullable enable
+using Application.Common.Validation;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Exceptions;
@@ -16,6 +18,7 @@ namespace Application.Projects.Commands;
 public class UpdateProjectCommandHandler : IRequestHandler<UpdateProjectCommand, BaseResponse<ProjectDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
     private readonly IClockService _clockService;
 
     /// <summary>
@@ -23,9 +26,11 @@ public class UpdateProjectCommandHandler : IRequestHandler<UpdateProjectCommand,
     /// </summary>
     /// <param name="context">The application database context.</param>
     /// <param name="clockService">The clock service for parsing dates.</param>
-    public UpdateProjectCommandHandler(IApplicationDbContext context, IClockService clockService)
+    /// <param name="user">The current user.</param>
+    public UpdateProjectCommandHandler(IApplicationDbContext context, IClockService clockService, IUser user)
     {
         _context = context;
+        _user = user;
         _clockService = clockService;
     }
 
@@ -37,8 +42,10 @@ public class UpdateProjectCommandHandler : IRequestHandler<UpdateProjectCommand,
     /// <returns>The updated project record response.</returns>
     public async Task<BaseResponse<ProjectDto>> Handle(UpdateProjectCommand request, CancellationToken cancellationToken)
     {
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
         var project = await _context.Projects
-            .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == request.Id && p.UserId == userId, cancellationToken);
 
         if (project == null)
         {
@@ -100,6 +107,8 @@ public class UpdateProjectCommandHandler : IRequestHandler<UpdateProjectCommand,
         {
             project.TechStack = request.TechStack.Trim();
         }
+
+        DateRangeRules.EnsureEndOnOrAfterStart(project.StartDate, project.EndDate);
 
         await _context.SaveChangesAsync(cancellationToken);
 

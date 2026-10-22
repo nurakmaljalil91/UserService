@@ -45,6 +45,11 @@ public class WorkExperience : BaseEntity<Guid>
     public string? Location { get; set; }
 
     /// <summary>
+    /// Gets or sets the department or team within the organisation.
+    /// </summary>
+    public string? Department { get; set; }
+
+    /// <summary>
     /// Gets or sets the user navigation property.
     /// </summary>
     public User? User { get; set; }

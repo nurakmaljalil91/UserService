@@ -35,7 +35,7 @@ public class DeleteWorkExperienceCommandHandlerTests
         context.WorkExperiences.Add(workExperience);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteWorkExperienceCommandHandler(context);
+        var handler = new DeleteWorkExperienceCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteWorkExperienceCommand { Id = workExperience.Id }, CancellationToken.None);
 
@@ -50,7 +50,7 @@ public class DeleteWorkExperienceCommandHandlerTests
     public async Task Handle_WhenWorkExperienceNotFound_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteWorkExperienceCommandHandler(context);
+        var handler = new DeleteWorkExperienceCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<NotFoundException>(() =>
             handler.Handle(new DeleteWorkExperienceCommand { Id = Guid.NewGuid() }, CancellationToken.None));

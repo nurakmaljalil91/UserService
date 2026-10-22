@@ -47,6 +47,18 @@ using Application.PersonalAccessTokens.Queries;
 using Application.Sessions.Commands;
 using Application.Sessions.Models;
 using Application.Sessions.Queries;
+using Application.WorkExperiences.Commands;
+using Application.WorkExperiences.Models;
+using Application.WorkExperiences.Queries;
+using Application.Educations.Commands;
+using Application.Educations.Models;
+using Application.Educations.Queries;
+using Application.Skills.Commands;
+using Application.Skills.Models;
+using Application.Skills.Queries;
+using Application.Projects.Commands;
+using Application.Projects.Models;
+using Application.Projects.Queries;
 using Domain.Common;
 using FluentValidation;
 using Mediator;
@@ -100,6 +112,30 @@ public static class DependencyInjection
         services.AddScoped<IRequestHandler<CreateLanguageCommand, BaseResponse<LanguageDto>>, CreateLanguageCommandHandler>();
         services.AddScoped<IRequestHandler<UpdateLanguageCommand, BaseResponse<LanguageDto>>, UpdateLanguageCommandHandler>();
         services.AddScoped<IRequestHandler<DeleteLanguageCommand, BaseResponse<string>>, DeleteLanguageCommandHandler>();
+
+        services.AddScoped<IRequestHandler<GetMyWorkExperiencesQuery, BaseResponse<IEnumerable<WorkExperienceDto>>>, GetMyWorkExperiencesQueryHandler>();
+        services.AddScoped<IRequestHandler<GetWorkExperienceByIdQuery, BaseResponse<WorkExperienceDto>>, GetWorkExperienceByIdQueryHandler>();
+        services.AddScoped<IRequestHandler<CreateWorkExperienceCommand, BaseResponse<WorkExperienceDto>>, CreateWorkExperienceCommandHandler>();
+        services.AddScoped<IRequestHandler<UpdateWorkExperienceCommand, BaseResponse<WorkExperienceDto>>, UpdateWorkExperienceCommandHandler>();
+        services.AddScoped<IRequestHandler<DeleteWorkExperienceCommand, BaseResponse<string>>, DeleteWorkExperienceCommandHandler>();
+
+        services.AddScoped<IRequestHandler<GetMyEducationsQuery, BaseResponse<IEnumerable<EducationDto>>>, GetMyEducationsQueryHandler>();
+        services.AddScoped<IRequestHandler<GetEducationByIdQuery, BaseResponse<EducationDto>>, GetEducationByIdQueryHandler>();
+        services.AddScoped<IRequestHandler<CreateEducationCommand, BaseResponse<EducationDto>>, CreateEducationCommandHandler>();
+        services.AddScoped<IRequestHandler<UpdateEducationCommand, BaseResponse<EducationDto>>, UpdateEducationCommandHandler>();
+        services.AddScoped<IRequestHandler<DeleteEducationCommand, BaseResponse<string>>, DeleteEducationCommandHandler>();
+
+        services.AddScoped<IRequestHandler<GetMySkillsQuery, BaseResponse<IEnumerable<SkillDto>>>, GetMySkillsQueryHandler>();
+        services.AddScoped<IRequestHandler<GetSkillByIdQuery, BaseResponse<SkillDto>>, GetSkillByIdQueryHandler>();
+        services.AddScoped<IRequestHandler<CreateSkillCommand, BaseResponse<SkillDto>>, CreateSkillCommandHandler>();
+        services.AddScoped<IRequestHandler<UpdateSkillCommand, BaseResponse<SkillDto>>, UpdateSkillCommandHandler>();
+        services.AddScoped<IRequestHandler<DeleteSkillCommand, BaseResponse<string>>, DeleteSkillCommandHandler>();
+
+        services.AddScoped<IRequestHandler<GetMyProjectsQuery, BaseResponse<IEnumerable<ProjectDto>>>, GetMyProjectsQueryHandler>();
+        services.AddScoped<IRequestHandler<GetProjectByIdQuery, BaseResponse<ProjectDto>>, GetProjectByIdQueryHandler>();
+        services.AddScoped<IRequestHandler<CreateProjectCommand, BaseResponse<ProjectDto>>, CreateProjectCommandHandler>();
+        services.AddScoped<IRequestHandler<UpdateProjectCommand, BaseResponse<ProjectDto>>, UpdateProjectCommandHandler>();
+        services.AddScoped<IRequestHandler<DeleteProjectCommand, BaseResponse<string>>, DeleteProjectCommandHandler>();
         services.AddScoped<IRequestHandler<GetConsentsQuery, BaseResponse<PaginatedEnumerable<ConsentDto>>>,
             GetConsentsQueryHandler>();
         services.AddScoped<IRequestHandler<GetMyConsentsQuery, BaseResponse<PaginatedEnumerable<ConsentDto>>>,

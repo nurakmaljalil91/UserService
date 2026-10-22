@@ -23,11 +23,10 @@ public class CreateEducationCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateEducationCommandHandler(context, new TestClockService());
+        var handler = new CreateEducationCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateEducationCommand
         {
-            UserId = user.Id,
             Institution = " MIT ",
             Degree = " Master of Science ",
             FieldOfStudy = " Computer Science ",
@@ -57,11 +56,10 @@ public class CreateEducationCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateEducationCommandHandler(context, new TestClockService());
+        var handler = new CreateEducationCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateEducationCommand
         {
-            UserId = user.Id,
             Institution = "MIT",
             StartDate = "2010-09-01"
         }, CancellationToken.None);
@@ -78,11 +76,10 @@ public class CreateEducationCommandHandlerTests
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateEducationCommandHandler(context, new TestClockService());
+        var handler = new CreateEducationCommandHandler(context, new TestClockService(), new TestUser { UserId = Guid.NewGuid() });
 
         var result = await handler.Handle(new CreateEducationCommand
         {
-            UserId = Guid.NewGuid(),
             Institution = "MIT",
             StartDate = "2010-09-01"
         }, CancellationToken.None);
@@ -102,11 +99,10 @@ public class CreateEducationCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateEducationCommandHandler(context, new TestClockService());
+        var handler = new CreateEducationCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateEducationCommand
         {
-            UserId = user.Id,
             Institution = "MIT",
             StartDate = "01-09-2010"
         }, CancellationToken.None);
@@ -126,11 +122,10 @@ public class CreateEducationCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateEducationCommandHandler(context, new TestClockService());
+        var handler = new CreateEducationCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateEducationCommand
         {
-            UserId = user.Id,
             Institution = "MIT",
             StartDate = "2010-09-01",
             EndDate = "bad-date"

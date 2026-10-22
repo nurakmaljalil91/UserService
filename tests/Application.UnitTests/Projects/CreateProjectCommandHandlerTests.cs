@@ -23,11 +23,10 @@ public class CreateProjectCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateProjectCommandHandler(context, new TestClockService());
+        var handler = new CreateProjectCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateProjectCommand
         {
-            UserId = user.Id,
             Title = " CerxosWebSystem ",
             TechStack = " .NET, Angular ",
             StartDate = "2023-01-01"
@@ -50,11 +49,10 @@ public class CreateProjectCommandHandlerTests
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateProjectCommandHandler(context, new TestClockService());
+        var handler = new CreateProjectCommandHandler(context, new TestClockService(), new TestUser { UserId = Guid.NewGuid() });
 
         var result = await handler.Handle(new CreateProjectCommand
         {
-            UserId = Guid.NewGuid(),
             Title = "My Project"
         }, CancellationToken.None);
 
@@ -73,11 +71,10 @@ public class CreateProjectCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateProjectCommandHandler(context, new TestClockService());
+        var handler = new CreateProjectCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateProjectCommand
         {
-            UserId = user.Id,
             Title = "My Project",
             StartDate = "not-a-date"
         }, CancellationToken.None);

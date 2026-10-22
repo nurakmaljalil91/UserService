@@ -27,7 +27,7 @@ public class DeleteSkillCommandHandlerTests
         context.Skills.Add(skill);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteSkillCommandHandler(context);
+        var handler = new DeleteSkillCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteSkillCommand { Id = skill.Id }, CancellationToken.None);
 
@@ -42,7 +42,7 @@ public class DeleteSkillCommandHandlerTests
     public async Task Handle_WhenSkillNotFound_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteSkillCommandHandler(context);
+        var handler = new DeleteSkillCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         await Assert.ThrowsAsync<NotFoundException>(() =>
             handler.Handle(new DeleteSkillCommand { Id = Guid.NewGuid() }, CancellationToken.None));

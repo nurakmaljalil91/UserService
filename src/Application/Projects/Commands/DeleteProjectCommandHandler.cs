@@ -1,10 +1,12 @@
 #nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
 using Domain.Common;
 using Mediator;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.Projects.Commands;
 
@@ -14,14 +16,17 @@ namespace Application.Projects.Commands;
 public class DeleteProjectCommandHandler : IRequestHandler<DeleteProjectCommand, BaseResponse<string>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteProjectCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public DeleteProjectCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user.</param>
+    public DeleteProjectCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -32,7 +37,10 @@ public class DeleteProjectCommandHandler : IRequestHandler<DeleteProjectCommand,
     /// <returns>A confirmation message response.</returns>
     public async Task<BaseResponse<string>> Handle(DeleteProjectCommand request, CancellationToken cancellationToken)
     {
-        var project = await _context.Projects.FindAsync(new object[] { request.Id }, cancellationToken);
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
+        var project = await _context.Projects
+            .FirstOrDefaultAsync(x => x.Id == request.Id && x.UserId == userId, cancellationToken);
         if (project == null)
         {
             throw new NotFoundException(nameof(Domain.Entities.Project), request.Id.ToString());

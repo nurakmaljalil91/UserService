@@ -1,10 +1,12 @@
 #nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
 using Domain.Common;
 using Mediator;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.WorkExperiences.Commands;
 
@@ -14,14 +16,17 @@ namespace Application.WorkExperiences.Commands;
 public class DeleteWorkExperienceCommandHandler : IRequestHandler<DeleteWorkExperienceCommand, BaseResponse<string>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteWorkExperienceCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public DeleteWorkExperienceCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user.</param>
+    public DeleteWorkExperienceCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -32,7 +37,10 @@ public class DeleteWorkExperienceCommandHandler : IRequestHandler<DeleteWorkExpe
     /// <returns>A confirmation message response.</returns>
     public async Task<BaseResponse<string>> Handle(DeleteWorkExperienceCommand request, CancellationToken cancellationToken)
     {
-        var workExperience = await _context.WorkExperiences.FindAsync(new object[] { request.Id }, cancellationToken);
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
+        var workExperience = await _context.WorkExperiences
+            .FirstOrDefaultAsync(x => x.Id == request.Id && x.UserId == userId, cancellationToken);
         if (workExperience == null)
         {
             throw new NotFoundException(nameof(Domain.Entities.WorkExperience), request.Id.ToString());

@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Exceptions;
@@ -16,14 +17,17 @@ namespace Application.Projects.Queries;
 public class GetProjectByIdQueryHandler : IRequestHandler<GetProjectByIdQuery, BaseResponse<ProjectDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetProjectByIdQueryHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public GetProjectByIdQueryHandler(IApplicationDbContext context)
+    /// <param name="user">The current user.</param>
+    public GetProjectByIdQueryHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -34,8 +38,10 @@ public class GetProjectByIdQueryHandler : IRequestHandler<GetProjectByIdQuery, B
     /// <returns>The project response.</returns>
     public async Task<BaseResponse<ProjectDto>> Handle(GetProjectByIdQuery request, CancellationToken cancellationToken)
     {
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
         var project = await _context.Projects
-            .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == request.Id && p.UserId == userId, cancellationToken);
 
         if (project == null)
         {

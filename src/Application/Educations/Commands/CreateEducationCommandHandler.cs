@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Interfaces;
@@ -16,6 +17,7 @@ namespace Application.Educations.Commands;
 public class CreateEducationCommandHandler : IRequestHandler<CreateEducationCommand, BaseResponse<EducationDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
     private readonly IClockService _clockService;
 
     /// <summary>
@@ -23,9 +25,11 @@ public class CreateEducationCommandHandler : IRequestHandler<CreateEducationComm
     /// </summary>
     /// <param name="context">The application database context.</param>
     /// <param name="clockService">The clock service for parsing dates.</param>
-    public CreateEducationCommandHandler(IApplicationDbContext context, IClockService clockService)
+    /// <param name="user">The current user.</param>
+    public CreateEducationCommandHandler(IApplicationDbContext context, IClockService clockService, IUser user)
     {
         _context = context;
+        _user = user;
         _clockService = clockService;
     }
 
@@ -37,7 +41,9 @@ public class CreateEducationCommandHandler : IRequestHandler<CreateEducationComm
     /// <returns>The created education record response.</returns>
     public async Task<BaseResponse<EducationDto>> Handle(CreateEducationCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId, cancellationToken);
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
+        var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
         {
             return BaseResponse<EducationDto>.Fail("User does not exist.");
@@ -63,7 +69,7 @@ public class CreateEducationCommandHandler : IRequestHandler<CreateEducationComm
 
         var education = new Education
         {
-            UserId = request.UserId,
+            UserId = userId,
             Institution = request.Institution.Trim(),
             Degree = request.Degree?.Trim(),
             FieldOfStudy = request.FieldOfStudy?.Trim(),

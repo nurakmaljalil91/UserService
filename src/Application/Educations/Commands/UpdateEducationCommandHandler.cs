@@ -1,4 +1,6 @@
 #nullable enable
+using Application.Common.Validation;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Exceptions;
@@ -16,6 +18,7 @@ namespace Application.Educations.Commands;
 public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationCommand, BaseResponse<EducationDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
     private readonly IClockService _clockService;
 
     /// <summary>
@@ -23,9 +26,11 @@ public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationComm
     /// </summary>
     /// <param name="context">The application database context.</param>
     /// <param name="clockService">The clock service for parsing dates.</param>
-    public UpdateEducationCommandHandler(IApplicationDbContext context, IClockService clockService)
+    /// <param name="user">The current user.</param>
+    public UpdateEducationCommandHandler(IApplicationDbContext context, IClockService clockService, IUser user)
     {
         _context = context;
+        _user = user;
         _clockService = clockService;
     }
 
@@ -37,8 +42,10 @@ public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationComm
     /// <returns>The updated education record response.</returns>
     public async Task<BaseResponse<EducationDto>> Handle(UpdateEducationCommand request, CancellationToken cancellationToken)
     {
+        var userId = _user.UserId ?? throw new UnauthorizedAccessException();
+
         var education = await _context.Educations
-            .FirstOrDefaultAsync(e => e.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(e => e.Id == request.Id && e.UserId == userId, cancellationToken);
 
         if (education == null)
         {
@@ -98,6 +105,8 @@ public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationComm
         {
             education.Description = request.Description.Trim();
         }
+
+        DateRangeRules.EnsureEndOnOrAfterStart(education.StartDate, education.EndDate);
 
         await _context.SaveChangesAsync(cancellationToken);
 
