@@ -2,10 +2,6 @@
 
   <PropertyGroup>
     <AssemblyName>Infrastructure</AssemblyName>
-    <!-- NU1903 is suppressed because System.Security.Cryptography.Xml 8.0.2 is a transitive
-         dependency of Microsoft.AspNetCore.Identity and has no independently upgradable fix.
-         Track: https://github.com/advisories/GHSA-37gx-xxp4-5rgx -->
-    <NoWarn>$(NoWarn);NU1903</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,10 +10,14 @@
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="MassTransit" />
     <PackageReference Include="MassTransit.RabbitMQ" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="RabbitMQ.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PasswordHasher<T> and DataProtection come from the ASP.NET Core shared framework. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
