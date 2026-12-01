@@ -30,17 +30,6 @@ public sealed class ConsentsController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves a paginated list of consents based on the specified query parameters.
-    /// </summary>
-    /// <param name="query">The query parameters for filtering, sorting, and paginating consents.</param>
-    /// <returns>
-    /// A <see cref="BaseResponse{T}"/> containing a paginated list of <see cref="ConsentDto"/> objects.
-    /// </returns>
-    [HttpGet]
-    public async Task<ActionResult<BaseResponse<PaginatedEnumerable<ConsentDto>>>> GetConsents([FromQuery] GetConsentsQuery query)
-        => Ok(await _mediator.Send(query));
-
-    /// <summary>
     /// Retrieves a paginated list of the current user's consents.
     /// </summary>
     /// <param name="query">The query parameters for filtering, sorting, and paginating consents.</param>

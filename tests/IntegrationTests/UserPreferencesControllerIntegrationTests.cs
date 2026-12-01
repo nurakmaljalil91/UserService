@@ -30,7 +30,7 @@ public class UserPreferencesControllerIntegrationTests : ApiTestBase
         using var client = authenticated.Client;
         var userId = authenticated.UserId;
 
-        var listResponse = await client.GetAsync("/api/UserPreferences?page=1&total=10");
+        var listResponse = await client.GetAsync("/api/UserPreferences/me?page=1&total=10");
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
 
         var listPayload = await ReadResponseAsync<BaseResponse<PaginatedResponse<UserPreferenceResponse>>>(listResponse);

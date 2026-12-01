@@ -29,7 +29,7 @@ public class ContactMethodsControllerIntegrationTests : ApiTestBase
         using var client = authenticated.Client;
         var userId = authenticated.UserId;
 
-        var listResponse = await client.GetAsync("/api/ContactMethods?page=1&total=10");
+        var listResponse = await client.GetAsync("/api/ContactMethods/me?page=1&total=10");
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
 
         var listPayload = await ReadResponseAsync<BaseResponse<PaginatedResponse<ContactMethodResponse>>>(listResponse);

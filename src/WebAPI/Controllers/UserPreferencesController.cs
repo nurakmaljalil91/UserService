@@ -30,18 +30,6 @@ public sealed class UserPreferencesController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves a paginated list of user preferences based on the specified query parameters.
-    /// </summary>
-    /// <param name="query">The query parameters for filtering, sorting, and paginating user preferences.</param>
-    /// <returns>
-    /// A <see cref="BaseResponse{T}"/> containing a paginated list of <see cref="UserPreferenceDto"/> objects.
-    /// </returns>
-    [HttpGet]
-    public async Task<ActionResult<BaseResponse<PaginatedEnumerable<UserPreferenceDto>>>> GetUserPreferences(
-        [FromQuery] GetUserPreferencesQuery query)
-        => Ok(await _mediator.Send(query));
-
-    /// <summary>
     /// Retrieves a paginated list of the current user's preferences.
     /// </summary>
     /// <param name="query">The query parameters for filtering, sorting, and paginating user preferences.</param>

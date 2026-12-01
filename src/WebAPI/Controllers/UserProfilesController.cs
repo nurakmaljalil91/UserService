@@ -30,17 +30,6 @@ public sealed class UserProfilesController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves a paginated list of user profiles based on the specified query parameters.
-    /// </summary>
-    /// <param name="query">The query parameters for filtering, sorting, and paginating user profiles.</param>
-    /// <returns>
-    /// A <see cref="BaseResponse{T}"/> containing a paginated list of <see cref="UserProfileDto"/> objects.
-    /// </returns>
-    [HttpGet]
-    public async Task<ActionResult<BaseResponse<PaginatedEnumerable<UserProfileDto>>>> GetUserProfiles([FromQuery] GetUserProfilesQuery query)
-        => Ok(await _mediator.Send(query));
-
-    /// <summary>
     /// Retrieves a user profile by its unique identifier.
     /// </summary>
     /// <param name="id">The unique identifier of the user profile to retrieve.</param>
@@ -62,22 +51,6 @@ public sealed class UserProfilesController : ControllerBase
         => Ok(await _mediator.Send(new GetMyUserProfileQuery()));
 
     /// <summary>
-    /// Creates a new user profile with the specified details.
-    /// </summary>
-    /// <param name="command">The command containing the user profile details to create.</param>
-    /// <returns>
-    /// A <see cref="BaseResponse{T}"/> containing the created <see cref="UserProfileDto"/> object.
-    /// </returns>
-    [HttpPost]
-    public async Task<ActionResult<BaseResponse<UserProfileDto>>> CreateUserProfile([FromBody] CreateUserProfileCommand command)
-    {
-        var result = await _mediator.Send(command);
-        return result.Success
-            ? CreatedAtAction(nameof(GetUserProfileById), new { id = result.Data?.Id }, result)
-            : BadRequest(result);
-    }
-
-    /// <summary>
     /// Updates an existing user profile with the specified details.
     /// </summary>
     /// <param name="id">The unique identifier of the user profile to update.</param>
@@ -92,15 +65,4 @@ public sealed class UserProfilesController : ControllerBase
         var result = await _mediator.Send(command);
         return Ok(result);
     }
-
-    /// <summary>
-    /// Deletes a user profile by its unique identifier.
-    /// </summary>
-    /// <param name="id">The unique identifier of the user profile to delete.</param>
-    /// <returns>
-    /// A <see cref="BaseResponse{T}"/> containing a confirmation message if the operation was successful; otherwise, an error response.
-    /// </returns>
-    [HttpDelete("{id:guid}")]
-    public async Task<ActionResult<BaseResponse<string>>> DeleteUserProfile(Guid id)
-        => Ok(await _mediator.Send(new DeleteUserProfileCommand { Id = id }));
 }

@@ -30,17 +30,6 @@ public sealed class AddressesController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves a paginated list of addresses based on the specified query parameters.
-    /// </summary>
-    /// <param name="query">The query parameters for filtering, sorting, and paginating addresses.</param>
-    /// <returns>
-    /// A <see cref="BaseResponse{T}"/> containing a paginated list of <see cref="AddressDto"/> objects.
-    /// </returns>
-    [HttpGet]
-    public async Task<ActionResult<BaseResponse<PaginatedEnumerable<AddressDto>>>> GetAddresses([FromQuery] GetAddressesQuery query)
-        => Ok(await _mediator.Send(query));
-
-    /// <summary>
     /// Retrieves a paginated list of the current user's addresses.
     /// </summary>
     /// <param name="query">The query parameters for filtering, sorting, and paginating addresses.</param>

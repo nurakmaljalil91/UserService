@@ -26,7 +26,7 @@ public class LanguagesControllerIntegrationTests : ApiTestBase
         var authenticated = await CreateAuthenticatedClientWithUserAsync();
         using var client = authenticated.Client;
 
-        var response = await client.GetAsync($"/api/Languages?userId={authenticated.UserId}");
+        var response = await client.GetAsync("/api/Languages/me");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var payload = await ReadResponseAsync<BaseResponse<PaginatedResponse<object>>>(response);

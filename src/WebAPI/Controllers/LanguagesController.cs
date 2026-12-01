@@ -32,15 +32,6 @@ public sealed class LanguagesController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves a paginated list of languages with optional filtering.
-    /// </summary>
-    /// <param name="query">The query parameters.</param>
-    /// <returns>A paginated list of <see cref="LanguageDto"/> objects.</returns>
-    [HttpGet]
-    public async Task<ActionResult<BaseResponse<PaginatedEnumerable<LanguageDto>>>> GetLanguages([FromQuery] GetLanguagesQuery query)
-        => Ok(await _mediator.Send(query));
-
-    /// <summary>
     /// Retrieves a paginated list of the current user's languages.
     /// </summary>
     /// <param name="query">The query parameters for filtering, sorting, and paginating languages.</param>

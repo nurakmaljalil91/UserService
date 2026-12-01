@@ -30,18 +30,6 @@ public sealed class ContactMethodsController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves a paginated list of contact methods based on the specified query parameters.
-    /// </summary>
-    /// <param name="query">The query parameters for filtering, sorting, and paginating contact methods.</param>
-    /// <returns>
-    /// A <see cref="BaseResponse{T}"/> containing a paginated list of <see cref="ContactMethodDto"/> objects.
-    /// </returns>
-    [HttpGet]
-    public async Task<ActionResult<BaseResponse<PaginatedEnumerable<ContactMethodDto>>>> GetContactMethods(
-        [FromQuery] GetContactMethodsQuery query)
-        => Ok(await _mediator.Send(query));
-
-    /// <summary>
     /// Retrieves a paginated list of the current user's contact methods.
     /// </summary>
     /// <param name="query">The query parameters for filtering, sorting, and paginating contact methods.</param>

@@ -99,15 +99,12 @@ public static class DependencyInjection
         services.AddScoped<IRequestHandler<GetMyUserQuery, BaseResponse<UserDto>>, GetMyUserQueryHandler>();
         services.AddScoped<IRequestHandler<GetUserSessionQuery, BaseResponse<UserSessionDto>>, GetUserSessionQueryHandler>();
         services.AddScoped<IRequestHandler<GetUsersQuery, BaseResponse<PaginatedEnumerable<UserDto>>>, GetUsersQueryHandler>();
-        services.AddScoped<IRequestHandler<GetAddressesQuery, BaseResponse<PaginatedEnumerable<AddressDto>>>,
-            GetAddressesQueryHandler>();
         services.AddScoped<IRequestHandler<GetMyAddressesQuery, BaseResponse<PaginatedEnumerable<AddressDto>>>,
             GetMyAddressesQueryHandler>();
         services.AddScoped<IRequestHandler<GetAddressByIdQuery, BaseResponse<AddressDto>>, GetAddressByIdQueryHandler>();
         services.AddScoped<IRequestHandler<CreateAddressCommand, BaseResponse<AddressDto>>, CreateAddressCommandHandler>();
         services.AddScoped<IRequestHandler<UpdateAddressCommand, BaseResponse<AddressDto>>, UpdateAddressCommandHandler>();
         services.AddScoped<IRequestHandler<DeleteAddressCommand, BaseResponse<string>>, DeleteAddressCommandHandler>();
-        services.AddScoped<IRequestHandler<GetLanguagesQuery, BaseResponse<PaginatedEnumerable<LanguageDto>>>, GetLanguagesQueryHandler>();
         services.AddScoped<IRequestHandler<GetMyLanguagesQuery, BaseResponse<PaginatedEnumerable<LanguageDto>>>, GetMyLanguagesQueryHandler>();
         services.AddScoped<IRequestHandler<GetLanguageByIdQuery, BaseResponse<LanguageDto>>, GetLanguageByIdQueryHandler>();
         services.AddScoped<IRequestHandler<CreateLanguageCommand, BaseResponse<LanguageDto>>, CreateLanguageCommandHandler>();
@@ -137,31 +134,21 @@ public static class DependencyInjection
         services.AddScoped<IRequestHandler<CreateProjectCommand, BaseResponse<ProjectDto>>, CreateProjectCommandHandler>();
         services.AddScoped<IRequestHandler<UpdateProjectCommand, BaseResponse<ProjectDto>>, UpdateProjectCommandHandler>();
         services.AddScoped<IRequestHandler<DeleteProjectCommand, BaseResponse<string>>, DeleteProjectCommandHandler>();
-        services.AddScoped<IRequestHandler<GetConsentsQuery, BaseResponse<PaginatedEnumerable<ConsentDto>>>,
-            GetConsentsQueryHandler>();
         services.AddScoped<IRequestHandler<GetMyConsentsQuery, BaseResponse<PaginatedEnumerable<ConsentDto>>>,
             GetMyConsentsQueryHandler>();
         services.AddScoped<IRequestHandler<GetConsentByIdQuery, BaseResponse<ConsentDto>>, GetConsentByIdQueryHandler>();
         services.AddScoped<IRequestHandler<CreateConsentCommand, BaseResponse<ConsentDto>>, CreateConsentCommandHandler>();
         services.AddScoped<IRequestHandler<UpdateConsentCommand, BaseResponse<ConsentDto>>, UpdateConsentCommandHandler>();
         services.AddScoped<IRequestHandler<DeleteConsentCommand, BaseResponse<string>>, DeleteConsentCommandHandler>();
-        services.AddScoped<IRequestHandler<GetContactMethodsQuery, BaseResponse<PaginatedEnumerable<ContactMethodDto>>>,
-            GetContactMethodsQueryHandler>();
         services.AddScoped<IRequestHandler<GetMyContactMethodsQuery, BaseResponse<PaginatedEnumerable<ContactMethodDto>>>,
             GetMyContactMethodsQueryHandler>();
         services.AddScoped<IRequestHandler<GetContactMethodByIdQuery, BaseResponse<ContactMethodDto>>, GetContactMethodByIdQueryHandler>();
         services.AddScoped<IRequestHandler<CreateContactMethodCommand, BaseResponse<ContactMethodDto>>, CreateContactMethodCommandHandler>();
         services.AddScoped<IRequestHandler<UpdateContactMethodCommand, BaseResponse<ContactMethodDto>>, UpdateContactMethodCommandHandler>();
         services.AddScoped<IRequestHandler<DeleteContactMethodCommand, BaseResponse<string>>, DeleteContactMethodCommandHandler>();
-        services.AddScoped<IRequestHandler<GetUserProfilesQuery, BaseResponse<PaginatedEnumerable<UserProfileDto>>>,
-            GetUserProfilesQueryHandler>();
         services.AddScoped<IRequestHandler<GetUserProfileByIdQuery, BaseResponse<UserProfileDto>>, GetUserProfileByIdQueryHandler>();
         services.AddScoped<IRequestHandler<GetMyUserProfileQuery, BaseResponse<UserProfileDto>>, GetMyUserProfileQueryHandler>();
-        services.AddScoped<IRequestHandler<CreateUserProfileCommand, BaseResponse<UserProfileDto>>, CreateUserProfileCommandHandler>();
         services.AddScoped<IRequestHandler<UpdateUserProfileCommand, BaseResponse<UserProfileDto>>, UpdateUserProfileCommandHandler>();
-        services.AddScoped<IRequestHandler<DeleteUserProfileCommand, BaseResponse<string>>, DeleteUserProfileCommandHandler>();
-        services.AddScoped<IRequestHandler<GetUserPreferencesQuery, BaseResponse<PaginatedEnumerable<UserPreferenceDto>>>,
-            GetUserPreferencesQueryHandler>();
         services.AddScoped<IRequestHandler<GetMyUserPreferencesQuery, BaseResponse<PaginatedEnumerable<UserPreferenceDto>>>,
             GetMyUserPreferencesQueryHandler>();
         services.AddScoped<IRequestHandler<GetUserPreferenceByIdQuery, BaseResponse<UserPreferenceDto>>, GetUserPreferenceByIdQueryHandler>();

@@ -80,7 +80,7 @@ public class PersonalDataOwnershipIntegrationTests : ApiTestBase
         Assert.Equal(HttpStatusCode.NotFound, (await otherClient.PatchAsync($"/api/{resource}/{id}", Json(updateBody))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await otherClient.DeleteAsync($"/api/{resource}/{id}")).StatusCode);
         Assert.DoesNotContain(await ListIdsAsync(otherClient, $"/api/{resource}/me?page=1&total=100"), item => item == id);
-        Assert.DoesNotContain(await ListIdsAsync(otherClient, $"/api/{resource}?userId={owner.UserId}&page=1&total=100"), item => item == id);
+        Assert.False((await otherClient.GetAsync($"/api/{resource}?userId={owner.UserId}&page=1&total=100")).IsSuccessStatusCode);
 
         var ownerView = await ownerClient.GetAsync($"/api/{resource}/{id}");
         Assert.Equal(HttpStatusCode.OK, ownerView.StatusCode);
@@ -107,6 +107,27 @@ public class PersonalDataOwnershipIntegrationTests : ApiTestBase
         Assert.Equal(HttpStatusCode.OK, (await ownerClient.PatchAsync($"/api/{resource}/{id}", Json(updateBody))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await ownerClient.DeleteAsync($"/api/{resource}/{id}")).StatusCode);
         Assert.DoesNotContain(await ListIdsAsync(ownerClient, $"/api/{resource}/me?page=1&total=100"), item => item == id);
+    }
+
+    /// <summary>
+    /// Ensures the former cross-user list routes no longer exist, with or without a user filter.
+    /// </summary>
+    /// <param name="resource">The controller route.</param>
+    [Theory]
+    [InlineData("UserProfiles")]
+    [InlineData("UserPreferences")]
+    [InlineData("Addresses")]
+    [InlineData("Languages")]
+    [InlineData("ContactMethods")]
+    [InlineData("Consents")]
+    public async Task ListAllRoutes_AreRemoved(string resource)
+    {
+        var caller = await CreateAuthenticatedClientWithUserAsync();
+        using var client = caller.Client;
+
+        Assert.False((await client.GetAsync($"/api/{resource}?page=1&total=10")).IsSuccessStatusCode);
+        Assert.False((await client.GetAsync($"/api/{resource}?userId={caller.UserId}")).IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/{resource}/me")).StatusCode);
     }
 
     /// <summary>

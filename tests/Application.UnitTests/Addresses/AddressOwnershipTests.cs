@@ -44,19 +44,19 @@ public class AddressOwnershipTests
     }
 
     /// <summary>
-    /// Ensures the list contains only the current user's records.
+    /// Ensures the me query returns only the current user's records.
     /// </summary>
     [Fact]
-    public async Task List_ReturnsOnlyCurrentUserRecords()
+    public async Task GetMy_ReturnsOnlyCurrentUserRecords()
     {
         await using var context = TestDbContextFactory.Create();
         var owner = await AddUserAsync(context);
         var other = await AddUserAsync(context);
         var mine = await AddRecordAsync(context, owner.Id);
         await AddRecordAsync(context, other.Id);
-        var handler = new GetAddressesQueryHandler(context, new TestUser { UserId = owner.Id });
+        var handler = new GetMyAddressesQueryHandler(context, new TestUser { UserId = owner.Id });
 
-        var result = await handler.Handle(new GetAddressesQuery(), CancellationToken.None);
+        var result = await handler.Handle(new GetMyAddressesQuery(), CancellationToken.None);
 
         Assert.Equal(1, result.Data!.TotalCount);
         Assert.Equal(mine.Id, Assert.Single(result.Data.Items!).Id);

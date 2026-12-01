@@ -29,23 +29,10 @@ public class UserProfilesControllerIntegrationTests : ApiTestBase
         using var client = authenticated.Client;
         var userId = authenticated.UserId;
 
-        // Creating a user already provisions a blank profile, so creating a second one must be rejected.
-        var duplicateCreateResponse = await client.PostAsJsonAsync("/api/UserProfiles", new
-        {
-            DisplayName = "Integration Profile"
-        });
-        Assert.Equal(HttpStatusCode.BadRequest, duplicateCreateResponse.StatusCode);
-
         var ownProfileResponse = await client.GetAsync("/api/UserProfiles/me");
         Assert.Equal(HttpStatusCode.OK, ownProfileResponse.StatusCode);
         var ownProfile = await ReadResponseAsync<BaseResponse<UserProfileResponse>>(ownProfileResponse);
         var profileId = ownProfile.Data!.Id;
-
-        var listResponse = await client.GetAsync("/api/UserProfiles?page=1&total=10");
-        Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
-        var listPayload = await ReadResponseAsync<BaseResponse<PaginatedResponse<UserProfileResponse>>>(listResponse);
-        var listed = Assert.Single(listPayload.Data!.Items!);
-        Assert.Equal(profileId, listed.Id);
 
         var getResponse = await client.GetAsync($"/api/UserProfiles/{profileId}");
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
@@ -65,7 +52,7 @@ public class UserProfilesControllerIntegrationTests : ApiTestBase
     }
 
     /// <summary>
-    /// Ensures a user cannot list, read, update or delete another user's profile.
+    /// Ensures a user cannot read, update or delete another user's profile.
     /// </summary>
     [Fact]
     public async Task UserProfiles_OtherUser_CannotReadOrModify()
@@ -83,16 +70,31 @@ public class UserProfilesControllerIntegrationTests : ApiTestBase
         Assert.Equal(HttpStatusCode.NotFound, (await otherClient.GetAsync($"/api/UserProfiles/{profileId}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await otherClient.PatchAsync(
             $"/api/UserProfiles/{profileId}", JsonContent.Create(new { Bio = "Hijacked" }))).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await otherClient.DeleteAsync($"/api/UserProfiles/{profileId}")).StatusCode);
-
-        var otherList = await ReadResponseAsync<BaseResponse<PaginatedResponse<UserProfileResponse>>>(
-            await otherClient.GetAsync("/api/UserProfiles?page=1&total=100"));
-        Assert.DoesNotContain(otherList.Data!.Items!, profile => profile.Id == profileId);
+        Assert.False((await otherClient.DeleteAsync($"/api/UserProfiles/{profileId}")).IsSuccessStatusCode);
 
         var unchanged = await ReadResponseAsync<BaseResponse<UserProfileResponse>>(
             await ownerClient.GetAsync("/api/UserProfiles/me"));
         Assert.Equal(profileId, unchanged.Data!.Id);
         Assert.Equal("Owner bio", unchanged.Data!.Bio);
+    }
+
+    /// <summary>
+    /// Ensures profiles cannot be created or deleted separately from their account, and a new account has one.
+    /// </summary>
+    [Fact]
+    public async Task UserProfiles_CreateAndDeleteRoutes_AreRemoved()
+    {
+        using var client = await CreateAuthenticatedClientAsync();
+
+        var profile = await ReadResponseAsync<BaseResponse<UserProfileResponse>>(await client.GetAsync("/api/UserProfiles/me"));
+        Assert.True(profile.Success);
+        var profileId = profile.Data!.Id;
+
+        Assert.False((await client.PostAsJsonAsync("/api/UserProfiles", new { DisplayName = "Second" })).IsSuccessStatusCode);
+        Assert.False((await client.DeleteAsync($"/api/UserProfiles/{profileId}")).IsSuccessStatusCode);
+
+        var after = await ReadResponseAsync<BaseResponse<UserProfileResponse>>(await client.GetAsync("/api/UserProfiles/me"));
+        Assert.Equal(profileId, after.Data!.Id);
     }
 
     /// <summary>
