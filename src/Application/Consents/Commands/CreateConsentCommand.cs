@@ -10,10 +10,6 @@ namespace Application.Consents.Commands;
 /// </summary>
 public class CreateConsentCommand : IRequest<BaseResponse<ConsentDto>>
 {
-    /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
 
     /// <summary>
     /// Gets or sets the consent type.

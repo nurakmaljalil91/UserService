@@ -10,10 +10,6 @@ namespace Application.UserProfiles.Commands;
 /// </summary>
 public class CreateUserProfileCommand : IRequest<BaseResponse<UserProfileDto>>
 {
-    /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
 
     /// <summary>
     /// Gets or sets the display name shown to other users.

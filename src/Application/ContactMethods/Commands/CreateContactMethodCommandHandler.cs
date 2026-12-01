@@ -1,4 +1,5 @@
 #nullable enable
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.ContactMethods.Models;
 using Domain.Common;
@@ -14,14 +15,17 @@ namespace Application.ContactMethods.Commands;
 public class CreateContactMethodCommandHandler : IRequestHandler<CreateContactMethodCommand, BaseResponse<ContactMethodDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateContactMethodCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public CreateContactMethodCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public CreateContactMethodCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -34,7 +38,8 @@ public class CreateContactMethodCommandHandler : IRequestHandler<CreateContactMe
         CreateContactMethodCommand request,
         CancellationToken cancellationToken)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId, cancellationToken);
+        var userId = _user.RequireUserId();
+        var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
         {
             return BaseResponse<ContactMethodDto>.Fail("User does not exist.");
@@ -45,7 +50,7 @@ public class CreateContactMethodCommandHandler : IRequestHandler<CreateContactMe
         var normalizedValue = value.ToUpperInvariant();
 
         var exists = await _context.ContactMethods.AnyAsync(
-            c => c.UserId == request.UserId && c.Type == type && c.NormalizedValue == normalizedValue,
+            c => c.UserId == userId && c.Type == type && c.NormalizedValue == normalizedValue,
             cancellationToken);
 
         if (exists)
@@ -55,7 +60,7 @@ public class CreateContactMethodCommandHandler : IRequestHandler<CreateContactMe
 
         var contactMethod = new ContactMethod
         {
-            UserId = request.UserId,
+            UserId = userId,
             Type = type,
             Value = value,
             NormalizedValue = normalizedValue,

@@ -18,7 +18,7 @@ public class GetUserProfileByIdQueryHandlerTests
     public async Task Handle_WhenProfileMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new GetUserProfileByIdQueryHandler(context);
+        var handler = new GetUserProfileByIdQueryHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var query = new GetUserProfileByIdQuery
         {
@@ -41,7 +41,7 @@ public class GetUserProfileByIdQueryHandlerTests
         context.UserProfiles.Add(profile);
         await context.SaveChangesAsync();
 
-        var handler = new GetUserProfileByIdQueryHandler(context);
+        var handler = new GetUserProfileByIdQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetUserProfileByIdQuery
         {
@@ -55,6 +55,26 @@ public class GetUserProfileByIdQueryHandlerTests
     }
 
     /// <summary>
+    /// Ensures another user's profile is reported as not found.
+    /// </summary>
+    [Fact]
+    public async Task Handle_OtherUsersProfile_ThrowsNotFound()
+    {
+        await using var context = TestDbContextFactory.Create();
+        var owner = CreateUser();
+        var other = CreateUser();
+        var profile = new UserProfile { User = owner, DisplayName = "Private" };
+        context.Users.AddRange(owner, other);
+        context.UserProfiles.Add(profile);
+        await context.SaveChangesAsync();
+
+        var handler = new GetUserProfileByIdQueryHandler(context, new TestUser { UserId = other.Id });
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            handler.Handle(new GetUserProfileByIdQuery { Id = profile.Id }, CancellationToken.None));
+    }
+
+    /// <summary>
     /// Creates a valid user entity for test scenarios.
     /// </summary>
     /// <returns>A configured <see cref="User"/> entity.</returns>
@@ -63,6 +83,7 @@ public class GetUserProfileByIdQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

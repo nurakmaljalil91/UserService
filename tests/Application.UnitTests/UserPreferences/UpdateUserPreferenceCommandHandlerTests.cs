@@ -19,7 +19,7 @@ public class UpdateUserPreferenceCommandHandlerTests
     public async Task Handle_WhenPreferenceMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateUserPreferenceCommandHandler(context);
+        var handler = new UpdateUserPreferenceCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new UpdateUserPreferenceCommand
         {
@@ -44,7 +44,7 @@ public class UpdateUserPreferenceCommandHandlerTests
         context.UserPreferences.AddRange(existing, duplicate);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateUserPreferenceCommandHandler(context);
+        var handler = new UpdateUserPreferenceCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateUserPreferenceCommand
         {
@@ -69,7 +69,7 @@ public class UpdateUserPreferenceCommandHandlerTests
         context.UserPreferences.Add(preference);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateUserPreferenceCommandHandler(context);
+        var handler = new UpdateUserPreferenceCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateUserPreferenceCommand
         {
@@ -98,7 +98,7 @@ public class UpdateUserPreferenceCommandHandlerTests
         context.UserPreferences.Add(preference);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateUserPreferenceCommandHandler(context);
+        var handler = new UpdateUserPreferenceCommandHandler(context, new TestUser { UserId = user.Id });
 
         var exception = await Assert.ThrowsAsync<ValidationException>(() => handler.Handle(new UpdateUserPreferenceCommand
         {
@@ -122,7 +122,7 @@ public class UpdateUserPreferenceCommandHandlerTests
         context.UserPreferences.Add(preference);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateUserPreferenceCommandHandler(context);
+        var handler = new UpdateUserPreferenceCommandHandler(context, new TestUser { UserId = user.Id });
 
         await Assert.ThrowsAsync<ValidationException>(() => handler.Handle(new UpdateUserPreferenceCommand
         {
@@ -144,7 +144,7 @@ public class UpdateUserPreferenceCommandHandlerTests
         context.UserPreferences.Add(preference);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateUserPreferenceCommandHandler(context);
+        var handler = new UpdateUserPreferenceCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateUserPreferenceCommand
         {
@@ -165,6 +165,7 @@ public class UpdateUserPreferenceCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

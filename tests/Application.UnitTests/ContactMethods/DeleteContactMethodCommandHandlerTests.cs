@@ -19,7 +19,7 @@ public class DeleteContactMethodCommandHandlerTests
     public async Task Handle_WhenContactMethodMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteContactMethodCommandHandler(context);
+        var handler = new DeleteContactMethodCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new DeleteContactMethodCommand
         {
@@ -48,7 +48,7 @@ public class DeleteContactMethodCommandHandlerTests
         context.ContactMethods.Add(contactMethod);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteContactMethodCommandHandler(context);
+        var handler = new DeleteContactMethodCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteContactMethodCommand
         {
@@ -69,6 +69,7 @@ public class DeleteContactMethodCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

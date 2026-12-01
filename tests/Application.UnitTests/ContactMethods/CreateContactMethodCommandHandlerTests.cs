@@ -22,11 +22,10 @@ public class CreateContactMethodCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateContactMethodCommandHandler(context);
+        var handler = new CreateContactMethodCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateContactMethodCommand
         {
-            UserId = user.Id,
             Type = " email ",
             Value = " User@Example.com ",
             IsVerified = true,
@@ -51,11 +50,10 @@ public class CreateContactMethodCommandHandlerTests
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateContactMethodCommandHandler(context);
+        var handler = new CreateContactMethodCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var result = await handler.Handle(new CreateContactMethodCommand
         {
-            UserId = Guid.NewGuid(),
             Type = "email",
             Value = "user@example.com"
         }, CancellationToken.None);
@@ -82,11 +80,10 @@ public class CreateContactMethodCommandHandlerTests
         });
         await context.SaveChangesAsync();
 
-        var handler = new CreateContactMethodCommandHandler(context);
+        var handler = new CreateContactMethodCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateContactMethodCommand
         {
-            UserId = user.Id,
             Type = "email",
             Value = "user@example.com"
         }, CancellationToken.None);
@@ -104,6 +101,7 @@ public class CreateContactMethodCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

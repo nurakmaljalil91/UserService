@@ -1,5 +1,6 @@
 #nullable enable
 using Application.Common.Exceptions;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.ContactMethods.Models;
 using Domain.Common;
@@ -14,14 +15,17 @@ namespace Application.ContactMethods.Queries;
 public class GetContactMethodByIdQueryHandler : IRequestHandler<GetContactMethodByIdQuery, BaseResponse<ContactMethodDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetContactMethodByIdQueryHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public GetContactMethodByIdQueryHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public GetContactMethodByIdQueryHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -32,8 +36,9 @@ public class GetContactMethodByIdQueryHandler : IRequestHandler<GetContactMethod
     /// <returns>The contact method response.</returns>
     public async Task<BaseResponse<ContactMethodDto>> Handle(GetContactMethodByIdQuery request, CancellationToken cancellationToken)
     {
+        var userId = _user.RequireUserId();
         var contactMethod = await _context.ContactMethods
-            .FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(c => c.Id == request.Id && c.UserId == userId, cancellationToken);
 
         if (contactMethod == null)
         {

@@ -20,7 +20,7 @@ public class UpdateConsentCommandHandlerTests
     public async Task Handle_WhenConsentMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateConsentCommandHandler(context);
+        var handler = new UpdateConsentCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new UpdateConsentCommand
         {
@@ -39,7 +39,7 @@ public class UpdateConsentCommandHandlerTests
     {
         await using var context = TestDbContextFactory.Create();
         var consent = CreateConsent(context);
-        var handler = new UpdateConsentCommandHandler(context);
+        var handler = new UpdateConsentCommandHandler(context, new TestUser { UserId = consent.UserId });
 
         var result = await handler.Handle(new UpdateConsentCommand
         {
@@ -59,7 +59,7 @@ public class UpdateConsentCommandHandlerTests
     {
         await using var context = TestDbContextFactory.Create();
         var consent = CreateConsent(context);
-        var handler = new UpdateConsentCommandHandler(context);
+        var handler = new UpdateConsentCommandHandler(context, new TestUser { UserId = consent.UserId });
 
         var result = await handler.Handle(new UpdateConsentCommand
         {
@@ -107,6 +107,7 @@ public class UpdateConsentCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

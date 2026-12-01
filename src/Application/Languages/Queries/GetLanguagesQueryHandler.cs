@@ -18,14 +18,17 @@ namespace Application.Languages.Queries;
 public class GetLanguagesQueryHandler : IRequestHandler<GetLanguagesQuery, BaseResponse<PaginatedEnumerable<LanguageDto>>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetLanguagesQueryHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public GetLanguagesQueryHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public GetLanguagesQueryHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -38,12 +41,8 @@ public class GetLanguagesQueryHandler : IRequestHandler<GetLanguagesQuery, BaseR
         GetLanguagesQuery request,
         CancellationToken cancellationToken)
     {
-        var query = _context.Languages.AsQueryable();
-
-        if (request.UserId.HasValue)
-        {
-            query = query.Where(l => l.UserId == request.UserId.Value);
-        }
+        var userId = _user.RequireUserId();
+        var query = _context.Languages.Where(language => language.UserId == userId);
 
         query = query
             .ApplyFilters(request.Filter)

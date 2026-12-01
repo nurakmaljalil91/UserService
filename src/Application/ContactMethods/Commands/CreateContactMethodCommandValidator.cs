@@ -16,8 +16,6 @@ public class CreateContactMethodCommandValidator : AbstractValidator<CreateConta
     /// </summary>
     public CreateContactMethodCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("User id is required.");
 
         RuleFor(x => x.Type)
             .NotEmpty().WithMessage("Contact method type is required.")

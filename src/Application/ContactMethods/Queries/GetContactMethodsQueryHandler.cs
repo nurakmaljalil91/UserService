@@ -15,14 +15,17 @@ namespace Application.ContactMethods.Queries;
 public class GetContactMethodsQueryHandler : IRequestHandler<GetContactMethodsQuery, BaseResponse<PaginatedEnumerable<ContactMethodDto>>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetContactMethodsQueryHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public GetContactMethodsQueryHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public GetContactMethodsQueryHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -35,8 +38,9 @@ public class GetContactMethodsQueryHandler : IRequestHandler<GetContactMethodsQu
         GetContactMethodsQuery request,
         CancellationToken cancellationToken)
     {
+        var userId = _user.RequireUserId();
         var query = _context.ContactMethods
-            .AsQueryable()
+            .Where(x => x.UserId == userId)
             .ApplyFilters(request.Filter)
             .ApplySorting(request.SortBy, request.Descending);
 

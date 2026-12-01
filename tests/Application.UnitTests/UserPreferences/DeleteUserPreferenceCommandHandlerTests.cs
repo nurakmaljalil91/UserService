@@ -19,7 +19,7 @@ public class DeleteUserPreferenceCommandHandlerTests
     public async Task Handle_WhenPreferenceMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteUserPreferenceCommandHandler(context);
+        var handler = new DeleteUserPreferenceCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new DeleteUserPreferenceCommand
         {
@@ -42,7 +42,7 @@ public class DeleteUserPreferenceCommandHandlerTests
         context.UserPreferences.Add(preference);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteUserPreferenceCommandHandler(context);
+        var handler = new DeleteUserPreferenceCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteUserPreferenceCommand
         {
@@ -63,6 +63,7 @@ public class DeleteUserPreferenceCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

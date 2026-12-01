@@ -1,5 +1,6 @@
 #nullable enable
 using Application.Common.Exceptions;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.ContactMethods.Models;
 using Domain.Common;
@@ -14,14 +15,17 @@ namespace Application.ContactMethods.Commands;
 public class UpdateContactMethodCommandHandler : IRequestHandler<UpdateContactMethodCommand, BaseResponse<ContactMethodDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateContactMethodCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public UpdateContactMethodCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public UpdateContactMethodCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -34,7 +38,8 @@ public class UpdateContactMethodCommandHandler : IRequestHandler<UpdateContactMe
         UpdateContactMethodCommand request,
         CancellationToken cancellationToken)
     {
-        var contactMethod = await _context.ContactMethods.FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken);
+        var userId = _user.RequireUserId();
+        var contactMethod = await _context.ContactMethods.FirstOrDefaultAsync(c => c.Id == request.Id && c.UserId == userId, cancellationToken);
         if (contactMethod == null)
         {
             throw new NotFoundException(nameof(Domain.Entities.ContactMethod), request.Id.ToString());

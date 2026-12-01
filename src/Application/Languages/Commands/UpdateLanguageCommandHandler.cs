@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Application.Common.Exceptions;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.Languages.Models;
 using Domain.Common;
@@ -16,14 +17,17 @@ namespace Application.Languages.Commands;
 public class UpdateLanguageCommandHandler : IRequestHandler<UpdateLanguageCommand, BaseResponse<LanguageDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateLanguageCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public UpdateLanguageCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public UpdateLanguageCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -34,8 +38,9 @@ public class UpdateLanguageCommandHandler : IRequestHandler<UpdateLanguageComman
     /// <returns>The updated language response.</returns>
     public async Task<BaseResponse<LanguageDto>> Handle(UpdateLanguageCommand request, CancellationToken cancellationToken)
     {
+        var userId = _user.RequireUserId();
         var language = await _context.Languages
-            .FirstOrDefaultAsync(l => l.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(l => l.Id == request.Id && l.UserId == userId, cancellationToken);
 
         if (language == null)
         {

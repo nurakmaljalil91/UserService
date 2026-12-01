@@ -22,11 +22,10 @@ public class CreateUserProfileCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateUserProfileCommandHandler(context, new TestClockService());
+        var handler = new CreateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateUserProfileCommand
         {
-            UserId = user.Id,
             DisplayName = " Display ",
             FirstName = " First ",
             LastName = " Last ",
@@ -46,16 +45,29 @@ public class CreateUserProfileCommandHandlerTests
     }
 
     /// <summary>
+    /// Ensures create is rejected when there is no current user.
+    /// </summary>
+    [Fact]
+    public async Task Handle_WithoutCurrentUser_ThrowsUnauthorized()
+    {
+        await using var context = TestDbContextFactory.Create();
+        var handler = new CreateUserProfileCommandHandler(context, new TestClockService(), new TestUser());
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            handler.Handle(new CreateUserProfileCommand { DisplayName = "Display" }, CancellationToken.None));
+        Assert.Empty(await context.UserProfiles.ToListAsync());
+    }
+
+    /// <summary>
     /// Ensures the handler returns a failure response when the user does not exist.
     /// </summary>
     [Fact]
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateUserProfileCommandHandler(context, new TestClockService());
+        var handler = new CreateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = Guid.NewGuid() });
         var result = await handler.Handle(new CreateUserProfileCommand
         {
-            UserId = Guid.NewGuid(),
             DisplayName = "Display"
         }, CancellationToken.None);
 
@@ -80,11 +92,10 @@ public class CreateUserProfileCommandHandlerTests
         context.UserProfiles.Add(profile);
         await context.SaveChangesAsync();
 
-        var handler = new CreateUserProfileCommandHandler(context, new TestClockService());
+        var handler = new CreateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateUserProfileCommand
         {
-            UserId = user.Id,
             DisplayName = "Display"
         }, CancellationToken.None);
 
@@ -103,11 +114,10 @@ public class CreateUserProfileCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateUserProfileCommandHandler(context, new TestClockService());
+        var handler = new CreateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateUserProfileCommand
         {
-            UserId = user.Id,
             DateOfBirth = "01-02-1990"
         }, CancellationToken.None);
 
@@ -124,6 +134,7 @@ public class CreateUserProfileCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

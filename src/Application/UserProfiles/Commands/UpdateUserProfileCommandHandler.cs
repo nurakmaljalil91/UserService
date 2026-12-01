@@ -1,5 +1,6 @@
 #nullable enable
 using Application.Common.Exceptions;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.UserProfiles.Models;
 using Domain.Common;
@@ -15,16 +16,19 @@ public class UpdateUserProfileCommandHandler : IRequestHandler<UpdateUserProfile
 {
     private readonly IApplicationDbContext _context;
     private readonly IClockService _clockService;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateUserProfileCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
     /// <param name="clockService">The clock service for parsing dates.</param>
-    public UpdateUserProfileCommandHandler(IApplicationDbContext context, IClockService clockService)
+    /// <param name="user">The current user accessor.</param>
+    public UpdateUserProfileCommandHandler(IApplicationDbContext context, IClockService clockService, IUser user)
     {
         _context = context;
         _clockService = clockService;
+        _user = user;
     }
 
     /// <summary>
@@ -35,8 +39,9 @@ public class UpdateUserProfileCommandHandler : IRequestHandler<UpdateUserProfile
     /// <returns>The updated user profile response.</returns>
     public async Task<BaseResponse<UserProfileDto>> Handle(UpdateUserProfileCommand request, CancellationToken cancellationToken)
     {
+        var userId = _user.RequireUserId();
         var profile = await _context.UserProfiles
-            .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == request.Id && p.UserId == userId, cancellationToken);
 
         if (profile == null)
         {

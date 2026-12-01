@@ -27,9 +27,6 @@ public class CreateUserProfileCommandValidator : AbstractValidator<CreateUserPro
     /// </summary>
     public CreateUserProfileCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("User id is required.");
-
         RuleFor(x => x.DisplayName)
             .MaximumLength(MaxDisplayNameLength).When(x => x.DisplayName != null)
             .WithMessage($"Display name must not exceed {MaxDisplayNameLength} characters.");

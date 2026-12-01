@@ -19,7 +19,7 @@ public class DeleteAddressCommandHandlerTests
     public async Task Handle_WhenAddressMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteAddressCommandHandler(context);
+        var handler = new DeleteAddressCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new DeleteAddressCommand
         {
@@ -46,7 +46,7 @@ public class DeleteAddressCommandHandlerTests
         context.Addresses.Add(address);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteAddressCommandHandler(context);
+        var handler = new DeleteAddressCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteAddressCommand
         {
@@ -67,6 +67,7 @@ public class DeleteAddressCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

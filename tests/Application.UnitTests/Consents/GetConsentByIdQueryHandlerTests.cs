@@ -19,7 +19,7 @@ public class GetConsentByIdQueryHandlerTests
     public async Task Handle_WhenConsentMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new GetConsentByIdQueryHandler(context);
+        var handler = new GetConsentByIdQueryHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var query = new GetConsentByIdQuery
         {
@@ -49,7 +49,7 @@ public class GetConsentByIdQueryHandlerTests
         context.Consents.Add(consent);
         await context.SaveChangesAsync();
 
-        var handler = new GetConsentByIdQueryHandler(context);
+        var handler = new GetConsentByIdQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetConsentByIdQuery
         {
@@ -71,6 +71,7 @@ public class GetConsentByIdQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

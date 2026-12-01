@@ -1,8 +1,10 @@
 #nullable enable
 using Application.Common.Exceptions;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Domain.Common;
 using Mediator;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.UserPreferences.Commands;
 
@@ -12,14 +14,17 @@ namespace Application.UserPreferences.Commands;
 public class DeleteUserPreferenceCommandHandler : IRequestHandler<DeleteUserPreferenceCommand, BaseResponse<string>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteUserPreferenceCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public DeleteUserPreferenceCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public DeleteUserPreferenceCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -30,7 +35,8 @@ public class DeleteUserPreferenceCommandHandler : IRequestHandler<DeleteUserPref
     /// <returns>A confirmation message response.</returns>
     public async Task<BaseResponse<string>> Handle(DeleteUserPreferenceCommand request, CancellationToken cancellationToken)
     {
-        var preference = await _context.UserPreferences.FindAsync(new object[] { request.Id }, cancellationToken);
+        var userId = _user.RequireUserId();
+        var preference = await _context.UserPreferences.FirstOrDefaultAsync(x => x.Id == request.Id && x.UserId == userId, cancellationToken);
         if (preference == null)
         {
             throw new NotFoundException(nameof(Domain.Entities.UserPreference), request.Id.ToString());

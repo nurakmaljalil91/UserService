@@ -1,5 +1,6 @@
 #nullable enable
 using Application.Addresses.Models;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Domain.Common;
 using Domain.Entities;
@@ -14,14 +15,17 @@ namespace Application.Addresses.Commands;
 public class CreateAddressCommandHandler : IRequestHandler<CreateAddressCommand, BaseResponse<AddressDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateAddressCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public CreateAddressCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public CreateAddressCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -32,7 +36,8 @@ public class CreateAddressCommandHandler : IRequestHandler<CreateAddressCommand,
     /// <returns>The created address response.</returns>
     public async Task<BaseResponse<AddressDto>> Handle(CreateAddressCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId, cancellationToken);
+        var userId = _user.RequireUserId();
+        var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
         {
             return BaseResponse<AddressDto>.Fail("User does not exist.");
@@ -40,7 +45,7 @@ public class CreateAddressCommandHandler : IRequestHandler<CreateAddressCommand,
 
         var address = new Address
         {
-            UserId = request.UserId,
+            UserId = userId,
             Label = request.Label?.Trim(),
             Type = request.Type?.Trim(),
             Line1 = request.Line1?.Trim(),

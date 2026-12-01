@@ -16,8 +16,6 @@ public class CreateUserPreferenceCommandValidator : AbstractValidator<CreateUser
     /// </summary>
     public CreateUserPreferenceCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("User id is required.");
 
         RuleFor(x => x.Key)
             .NotEmpty().WithMessage("Preference key is required.")

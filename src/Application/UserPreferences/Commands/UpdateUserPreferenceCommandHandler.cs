@@ -1,5 +1,6 @@
 #nullable enable
 using Application.Common.Exceptions;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.UserPreferences.Models;
 using Domain.Common;
@@ -15,14 +16,17 @@ namespace Application.UserPreferences.Commands;
 public class UpdateUserPreferenceCommandHandler : IRequestHandler<UpdateUserPreferenceCommand, BaseResponse<UserPreferenceDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateUserPreferenceCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public UpdateUserPreferenceCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public UpdateUserPreferenceCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -33,7 +37,8 @@ public class UpdateUserPreferenceCommandHandler : IRequestHandler<UpdateUserPref
     /// <returns>The updated user preference response.</returns>
     public async Task<BaseResponse<UserPreferenceDto>> Handle(UpdateUserPreferenceCommand request, CancellationToken cancellationToken)
     {
-        var preference = await _context.UserPreferences.FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
+        var userId = _user.RequireUserId();
+        var preference = await _context.UserPreferences.FirstOrDefaultAsync(p => p.Id == request.Id && p.UserId == userId, cancellationToken);
         if (preference == null)
         {
             throw new NotFoundException(nameof(Domain.Entities.UserPreference), request.Id.ToString());

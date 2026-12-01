@@ -26,7 +26,7 @@ public class GetConsentsQueryHandlerTests
             new Consent { UserId = user.Id, Type = "privacy", IsGranted = false, GrantedAt = Instant.FromUtc(2026, 2, 1, 0, 0) });
         await context.SaveChangesAsync();
 
-        var handler = new GetConsentsQueryHandler(context);
+        var handler = new GetConsentsQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetConsentsQuery
         {
@@ -49,6 +49,7 @@ public class GetConsentsQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

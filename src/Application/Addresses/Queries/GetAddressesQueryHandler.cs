@@ -15,14 +15,17 @@ namespace Application.Addresses.Queries;
 public class GetAddressesQueryHandler : IRequestHandler<GetAddressesQuery, BaseResponse<PaginatedEnumerable<AddressDto>>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetAddressesQueryHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public GetAddressesQueryHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public GetAddressesQueryHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -35,12 +38,8 @@ public class GetAddressesQueryHandler : IRequestHandler<GetAddressesQuery, BaseR
         GetAddressesQuery request,
         CancellationToken cancellationToken)
     {
-        var query = _context.Addresses.AsQueryable();
-
-        if (request.UserId.HasValue)
-        {
-            query = query.Where(address => address.UserId == request.UserId.Value);
-        }
+        var userId = _user.RequireUserId();
+        var query = _context.Addresses.Where(address => address.UserId == userId);
 
         query = query
             .ApplyFilters(request.Filter)

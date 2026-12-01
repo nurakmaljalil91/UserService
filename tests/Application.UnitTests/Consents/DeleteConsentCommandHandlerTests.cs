@@ -20,7 +20,7 @@ public class DeleteConsentCommandHandlerTests
     public async Task Handle_WhenConsentMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteConsentCommandHandler(context);
+        var handler = new DeleteConsentCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new DeleteConsentCommand
         {
@@ -49,7 +49,7 @@ public class DeleteConsentCommandHandlerTests
         context.Consents.Add(consent);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteConsentCommandHandler(context);
+        var handler = new DeleteConsentCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteConsentCommand
         {
@@ -70,6 +70,7 @@ public class DeleteConsentCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

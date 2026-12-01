@@ -25,7 +25,7 @@ public class GetContactMethodsQueryHandlerTests
             new ContactMethod { UserId = user.Id, Type = "phone", Value = "123", NormalizedValue = "123" });
         await context.SaveChangesAsync();
 
-        var handler = new GetContactMethodsQueryHandler(context);
+        var handler = new GetContactMethodsQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetContactMethodsQuery
         {
@@ -48,6 +48,7 @@ public class GetContactMethodsQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

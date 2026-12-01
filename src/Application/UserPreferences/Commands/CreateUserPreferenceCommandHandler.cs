@@ -1,4 +1,5 @@
 #nullable enable
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.UserPreferences.Models;
 using Domain.Common;
@@ -14,14 +15,17 @@ namespace Application.UserPreferences.Commands;
 public class CreateUserPreferenceCommandHandler : IRequestHandler<CreateUserPreferenceCommand, BaseResponse<UserPreferenceDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateUserPreferenceCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public CreateUserPreferenceCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public CreateUserPreferenceCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -32,7 +36,8 @@ public class CreateUserPreferenceCommandHandler : IRequestHandler<CreateUserPref
     /// <returns>The created user preference response.</returns>
     public async Task<BaseResponse<UserPreferenceDto>> Handle(CreateUserPreferenceCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId, cancellationToken);
+        var userId = _user.RequireUserId();
+        var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
         {
             return BaseResponse<UserPreferenceDto>.Fail("User does not exist.");
@@ -40,7 +45,7 @@ public class CreateUserPreferenceCommandHandler : IRequestHandler<CreateUserPref
 
         var key = request.Key!.Trim();
         var exists = await _context.UserPreferences.AnyAsync(
-            p => p.UserId == request.UserId && p.Key == key,
+            p => p.UserId == userId && p.Key == key,
             cancellationToken);
 
         if (exists)
@@ -50,7 +55,7 @@ public class CreateUserPreferenceCommandHandler : IRequestHandler<CreateUserPref
 
         var preference = new UserPreference
         {
-            UserId = request.UserId,
+            UserId = userId,
             Key = key,
             Value = request.Value?.Trim()
         };

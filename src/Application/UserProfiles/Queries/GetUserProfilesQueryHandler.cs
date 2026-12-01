@@ -15,14 +15,17 @@ namespace Application.UserProfiles.Queries;
 public class GetUserProfilesQueryHandler : IRequestHandler<GetUserProfilesQuery, BaseResponse<PaginatedEnumerable<UserProfileDto>>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetUserProfilesQueryHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public GetUserProfilesQueryHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public GetUserProfilesQueryHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -35,8 +38,9 @@ public class GetUserProfilesQueryHandler : IRequestHandler<GetUserProfilesQuery,
         GetUserProfilesQuery request,
         CancellationToken cancellationToken)
     {
+        var userId = _user.RequireUserId();
         var query = _context.UserProfiles
-            .AsQueryable()
+            .Where(profile => profile.UserId == userId)
             .ApplyFilters(request.Filter)
             .ApplySorting(request.SortBy, request.Descending);
 

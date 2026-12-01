@@ -15,14 +15,17 @@ namespace Application.Consents.Queries;
 public class GetConsentsQueryHandler : IRequestHandler<GetConsentsQuery, BaseResponse<PaginatedEnumerable<ConsentDto>>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetConsentsQueryHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public GetConsentsQueryHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public GetConsentsQueryHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -35,8 +38,9 @@ public class GetConsentsQueryHandler : IRequestHandler<GetConsentsQuery, BaseRes
         GetConsentsQuery request,
         CancellationToken cancellationToken)
     {
+        var userId = _user.RequireUserId();
         var query = _context.Consents
-            .AsQueryable()
+            .Where(x => x.UserId == userId)
             .ApplyFilters(request.Filter)
             .ApplySorting(request.SortBy, request.Descending);
 

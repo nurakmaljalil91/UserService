@@ -19,7 +19,7 @@ public class UpdateContactMethodCommandHandlerTests
     public async Task Handle_WhenContactMethodMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateContactMethodCommandHandler(context);
+        var handler = new UpdateContactMethodCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new UpdateContactMethodCommand
         {
@@ -56,7 +56,7 @@ public class UpdateContactMethodCommandHandlerTests
         context.ContactMethods.AddRange(existing, duplicate);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateContactMethodCommandHandler(context);
+        var handler = new UpdateContactMethodCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateContactMethodCommand
         {
@@ -77,7 +77,7 @@ public class UpdateContactMethodCommandHandlerTests
     {
         await using var context = TestDbContextFactory.Create();
         var contactMethod = CreateContactMethod(context);
-        var handler = new UpdateContactMethodCommandHandler(context);
+        var handler = new UpdateContactMethodCommandHandler(context, new TestUser { UserId = contactMethod.UserId });
 
         var result = await handler.Handle(new UpdateContactMethodCommand
         {
@@ -97,7 +97,7 @@ public class UpdateContactMethodCommandHandlerTests
     {
         await using var context = TestDbContextFactory.Create();
         var contactMethod = CreateContactMethod(context);
-        var handler = new UpdateContactMethodCommandHandler(context);
+        var handler = new UpdateContactMethodCommandHandler(context, new TestUser { UserId = contactMethod.UserId });
 
         var result = await handler.Handle(new UpdateContactMethodCommand
         {
@@ -148,6 +148,7 @@ public class UpdateContactMethodCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

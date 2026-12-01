@@ -19,7 +19,7 @@ public class UpdateUserProfileCommandHandlerTests
     public async Task Handle_WhenProfileMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService());
+        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = Guid.NewGuid() });
 
         var command = new UpdateUserProfileCommand
         {
@@ -43,7 +43,7 @@ public class UpdateUserProfileCommandHandlerTests
         context.UserProfiles.Add(profile);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService());
+        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateUserProfileCommand
         {
@@ -68,7 +68,7 @@ public class UpdateUserProfileCommandHandlerTests
         context.UserProfiles.Add(profile);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService());
+        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateUserProfileCommand
         {
@@ -99,7 +99,7 @@ public class UpdateUserProfileCommandHandlerTests
         context.UserProfiles.Add(profile);
         await context.SaveChangesAsync();
 
-        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService());
+        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new UpdateUserProfileCommand
         {
@@ -114,6 +114,27 @@ public class UpdateUserProfileCommandHandlerTests
     }
 
     /// <summary>
+    /// Ensures another user's profile cannot be updated and stays unchanged.
+    /// </summary>
+    [Fact]
+    public async Task Handle_OtherUsersProfile_ThrowsNotFoundAndLeavesItUnchanged()
+    {
+        await using var context = TestDbContextFactory.Create();
+        var owner = CreateUser();
+        var other = CreateUser();
+        var profile = new UserProfile { UserId = owner.Id, Bio = "Original" };
+        context.Users.AddRange(owner, other);
+        context.UserProfiles.Add(profile);
+        await context.SaveChangesAsync();
+
+        var handler = new UpdateUserProfileCommandHandler(context, new TestClockService(), new TestUser { UserId = other.Id });
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            handler.Handle(new UpdateUserProfileCommand { Id = profile.Id, Bio = "Hijacked" }, CancellationToken.None));
+        Assert.Equal("Original", (await context.UserProfiles.SingleAsync(p => p.Id == profile.Id)).Bio);
+    }
+
+    /// <summary>
     /// Creates a valid user entity for test scenarios.
     /// </summary>
     /// <returns>A configured <see cref="User"/> entity.</returns>
@@ -122,6 +143,7 @@ public class UpdateUserProfileCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

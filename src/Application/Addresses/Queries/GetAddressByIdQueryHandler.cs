@@ -1,6 +1,7 @@
 #nullable enable
 using Application.Addresses.Models;
 using Application.Common.Exceptions;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Domain.Common;
 using Mediator;
@@ -14,14 +15,17 @@ namespace Application.Addresses.Queries;
 public class GetAddressByIdQueryHandler : IRequestHandler<GetAddressByIdQuery, BaseResponse<AddressDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetAddressByIdQueryHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public GetAddressByIdQueryHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public GetAddressByIdQueryHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -32,8 +36,9 @@ public class GetAddressByIdQueryHandler : IRequestHandler<GetAddressByIdQuery, B
     /// <returns>The address response.</returns>
     public async Task<BaseResponse<AddressDto>> Handle(GetAddressByIdQuery request, CancellationToken cancellationToken)
     {
+        var userId = _user.RequireUserId();
         var address = await _context.Addresses
-            .FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(a => a.Id == request.Id && a.UserId == userId, cancellationToken);
 
         if (address == null)
         {

@@ -10,10 +10,6 @@ namespace Application.Addresses.Commands;
 /// </summary>
 public class CreateAddressCommand : IRequest<BaseResponse<AddressDto>>
 {
-    /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
 
     /// <summary>
     /// Gets or sets the address label.

@@ -11,10 +11,6 @@ namespace Application.Languages.Commands;
 /// </summary>
 public class CreateLanguageCommand : IRequest<BaseResponse<LanguageDto>>
 {
-    /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
 
     /// <summary>
     /// Gets or sets the language name.

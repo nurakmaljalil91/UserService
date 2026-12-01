@@ -22,11 +22,10 @@ public class CreateAddressCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateAddressCommandHandler(context);
+        var handler = new CreateAddressCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateAddressCommand
         {
-            UserId = user.Id,
             Label = " Home ",
             Type = "home",
             Line1 = " 123 Main ",
@@ -52,11 +51,10 @@ public class CreateAddressCommandHandlerTests
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateAddressCommandHandler(context);
+        var handler = new CreateAddressCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var result = await handler.Handle(new CreateAddressCommand
         {
-            UserId = Guid.NewGuid(),
             Line1 = "123 Main"
         }, CancellationToken.None);
 
@@ -73,6 +71,7 @@ public class CreateAddressCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

@@ -12,8 +12,4 @@ namespace Application.Addresses.Queries;
 /// </summary>
 public class GetAddressesQuery : PaginatedRequest, IRequest<BaseResponse<PaginatedEnumerable<AddressDto>>>
 {
-    /// <summary>
-    /// Gets or sets the user identifier to filter by.
-    /// </summary>
-    public Guid? UserId { get; set; }
 }

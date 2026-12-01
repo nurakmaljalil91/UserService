@@ -18,7 +18,7 @@ public class GetAddressByIdQueryHandlerTests
     public async Task Handle_WhenAddressMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new GetAddressByIdQueryHandler(context);
+        var handler = new GetAddressByIdQueryHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var query = new GetAddressByIdQuery
         {
@@ -42,7 +42,7 @@ public class GetAddressByIdQueryHandlerTests
         context.Addresses.Add(address);
         await context.SaveChangesAsync();
 
-        var handler = new GetAddressByIdQueryHandler(context);
+        var handler = new GetAddressByIdQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetAddressByIdQuery
         {
@@ -64,6 +64,7 @@ public class GetAddressByIdQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

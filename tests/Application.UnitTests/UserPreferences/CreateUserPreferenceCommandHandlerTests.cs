@@ -22,11 +22,10 @@ public class CreateUserPreferenceCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateUserPreferenceCommandHandler(context);
+        var handler = new CreateUserPreferenceCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateUserPreferenceCommand
         {
-            UserId = user.Id,
             Key = " ui.theme ",
             Value = " dark "
         }, CancellationToken.None);
@@ -46,11 +45,10 @@ public class CreateUserPreferenceCommandHandlerTests
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateUserPreferenceCommandHandler(context);
+        var handler = new CreateUserPreferenceCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var result = await handler.Handle(new CreateUserPreferenceCommand
         {
-            UserId = Guid.NewGuid(),
             Key = "ui.theme"
         }, CancellationToken.None);
 
@@ -70,11 +68,10 @@ public class CreateUserPreferenceCommandHandlerTests
         context.UserPreferences.Add(new UserPreference { UserId = user.Id, Key = "ui.theme", Value = "dark" });
         await context.SaveChangesAsync();
 
-        var handler = new CreateUserPreferenceCommandHandler(context);
+        var handler = new CreateUserPreferenceCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateUserPreferenceCommand
         {
-            UserId = user.Id,
             Key = "ui.theme"
         }, CancellationToken.None);
 
@@ -91,6 +88,7 @@ public class CreateUserPreferenceCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

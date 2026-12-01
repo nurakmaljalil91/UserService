@@ -12,10 +12,10 @@ namespace Application.UnitTests.UserProfiles;
 public class GetUserProfilesQueryHandlerTests
 {
     /// <summary>
-    /// Ensures the handler returns a paginated list of user profiles.
+    /// Ensures the handler returns only the current user's profile, never other users' profiles.
     /// </summary>
     [Fact]
-    public async Task Handle_ReturnsPaginatedUserProfiles()
+    public async Task Handle_ReturnsOnlyCurrentUsersProfile()
     {
         await using var context = TestDbContextFactory.Create();
         var userOne = CreateUser();
@@ -26,7 +26,7 @@ public class GetUserProfilesQueryHandlerTests
             new UserProfile { UserId = userTwo.Id, DisplayName = "Two" });
         await context.SaveChangesAsync();
 
-        var handler = new GetUserProfilesQueryHandler(context);
+        var handler = new GetUserProfilesQueryHandler(context, new TestUser { UserId = userOne.Id });
 
         var result = await handler.Handle(new GetUserProfilesQuery
         {
@@ -36,7 +36,9 @@ public class GetUserProfilesQueryHandlerTests
 
         Assert.True(result.Success);
         Assert.NotNull(result.Data);
-        Assert.Equal(2, result.Data!.TotalCount);
+        Assert.Equal(1, result.Data!.TotalCount);
+        var item = Assert.Single(result.Data.Items!);
+        Assert.Equal("One", item.DisplayName);
         Assert.Equal(2, await context.UserProfiles.CountAsync());
     }
 
@@ -49,6 +51,7 @@ public class GetUserProfilesQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

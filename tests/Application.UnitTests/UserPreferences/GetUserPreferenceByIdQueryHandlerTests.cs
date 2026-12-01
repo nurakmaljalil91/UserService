@@ -18,7 +18,7 @@ public class GetUserPreferenceByIdQueryHandlerTests
     public async Task Handle_WhenPreferenceMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new GetUserPreferenceByIdQueryHandler(context);
+        var handler = new GetUserPreferenceByIdQueryHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var query = new GetUserPreferenceByIdQuery
         {
@@ -41,7 +41,7 @@ public class GetUserPreferenceByIdQueryHandlerTests
         context.UserPreferences.Add(preference);
         await context.SaveChangesAsync();
 
-        var handler = new GetUserPreferenceByIdQueryHandler(context);
+        var handler = new GetUserPreferenceByIdQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetUserPreferenceByIdQuery
         {
@@ -63,6 +63,7 @@ public class GetUserPreferenceByIdQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

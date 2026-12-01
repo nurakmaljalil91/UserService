@@ -19,7 +19,7 @@ public class UpdateAddressCommandHandlerTests
     public async Task Handle_WhenAddressMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new UpdateAddressCommandHandler(context);
+        var handler = new UpdateAddressCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new UpdateAddressCommand
         {
@@ -38,7 +38,7 @@ public class UpdateAddressCommandHandlerTests
     {
         await using var context = TestDbContextFactory.Create();
         var address = CreateAddress(context);
-        var handler = new UpdateAddressCommandHandler(context);
+        var handler = new UpdateAddressCommandHandler(context, new TestUser { UserId = address.UserId });
 
         var result = await handler.Handle(new UpdateAddressCommand
         {
@@ -58,7 +58,7 @@ public class UpdateAddressCommandHandlerTests
     {
         await using var context = TestDbContextFactory.Create();
         var address = CreateAddress(context);
-        var handler = new UpdateAddressCommandHandler(context);
+        var handler = new UpdateAddressCommandHandler(context, new TestUser { UserId = address.UserId });
 
         var result = await handler.Handle(new UpdateAddressCommand
         {
@@ -102,6 +102,7 @@ public class UpdateAddressCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

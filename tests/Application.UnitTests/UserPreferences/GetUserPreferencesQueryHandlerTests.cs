@@ -25,7 +25,7 @@ public class GetUserPreferencesQueryHandlerTests
             new UserPreference { UserId = user.Id, Key = "ui.locale", Value = "en" });
         await context.SaveChangesAsync();
 
-        var handler = new GetUserPreferencesQueryHandler(context);
+        var handler = new GetUserPreferencesQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetUserPreferencesQuery
         {
@@ -48,6 +48,7 @@ public class GetUserPreferencesQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

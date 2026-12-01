@@ -23,11 +23,10 @@ public class CreateConsentCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateConsentCommandHandler(context);
+        var handler = new CreateConsentCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateConsentCommand
         {
-            UserId = user.Id,
             Type = " terms ",
             IsGranted = true,
             GrantedAt = "2026-01-01T00:00:00Z",
@@ -51,11 +50,10 @@ public class CreateConsentCommandHandlerTests
     public async Task Handle_WhenUserMissing_ReturnsFailure()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new CreateConsentCommandHandler(context);
+        var handler = new CreateConsentCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var result = await handler.Handle(new CreateConsentCommand
         {
-            UserId = Guid.NewGuid(),
             Type = "terms",
             IsGranted = true,
             GrantedAt = "2026-01-01T00:00:00Z"
@@ -76,11 +74,10 @@ public class CreateConsentCommandHandlerTests
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        var handler = new CreateConsentCommandHandler(context);
+        var handler = new CreateConsentCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new CreateConsentCommand
         {
-            UserId = user.Id,
             Type = "terms",
             IsGranted = true,
             GrantedAt = "2026-01-01"
@@ -99,6 +96,7 @@ public class CreateConsentCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

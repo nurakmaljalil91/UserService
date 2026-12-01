@@ -26,9 +26,9 @@ public class UserPreferencesControllerIntegrationTests : ApiTestBase
     [Fact]
     public async Task UserPreferences_FullFlow_Works()
     {
-        using var client = await CreateAuthenticatedClientAsync();
-
-        var userId = await CreateUserAsync(client);
+        var authenticated = await CreateAuthenticatedClientWithUserAsync();
+        using var client = authenticated.Client;
+        var userId = authenticated.UserId;
 
         var listResponse = await client.GetAsync("/api/UserPreferences?page=1&total=10");
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
@@ -38,7 +38,6 @@ public class UserPreferencesControllerIntegrationTests : ApiTestBase
 
         var createResponse = await client.PostAsJsonAsync("/api/UserPreferences", new
         {
-            UserId = userId,
             Key = "ui.theme",
             Value = "dark"
         });
@@ -90,19 +89,17 @@ public class UserPreferencesControllerIntegrationTests : ApiTestBase
         using var client = authenticated.Client;
         var userId = authenticated.UserId;
 
-        var otherUserId = await CreateUserAsync(client);
+        using var otherClient = await CreateAuthenticatedClientAsync();
 
         var currentResponse = await client.PostAsJsonAsync("/api/UserPreferences", new
         {
-            UserId = userId,
             Key = "ui.theme",
             Value = "dark"
         });
         Assert.Equal(HttpStatusCode.Created, currentResponse.StatusCode);
 
-        var otherResponse = await client.PostAsJsonAsync("/api/UserPreferences", new
+        var otherResponse = await otherClient.PostAsJsonAsync("/api/UserPreferences", new
         {
-            UserId = otherUserId,
             Key = "ui.theme",
             Value = "light"
         });
@@ -117,26 +114,4 @@ public class UserPreferencesControllerIntegrationTests : ApiTestBase
         Assert.Equal(userId, payload.Data.Items!.First().UserId);
     }
 
-    /// <summary>
-    /// Creates a user for integration testing and returns the identifier.
-    /// </summary>
-    /// <param name="client">The HTTP client used to call the API.</param>
-    /// <returns>The created user identifier.</returns>
-    private static async Task<Guid> CreateUserAsync(HttpClient client)
-    {
-        var unique = Guid.NewGuid().ToString("N");
-        var createUserResponse = await client.PostAsJsonAsync("/api/Users", new
-        {
-            Username = $"preference-user-{unique}",
-            Email = $"preference-{unique}@example.com",
-            Password = "Integration123!"
-        });
-        Assert.Equal(HttpStatusCode.Created, createUserResponse.StatusCode);
-
-        var created = await ReadResponseAsync<BaseResponse<UserResponse>>(createUserResponse);
-        Assert.True(created.Success);
-        Assert.NotNull(created.Data);
-
-        return created.Data!.Id;
-    }
 }

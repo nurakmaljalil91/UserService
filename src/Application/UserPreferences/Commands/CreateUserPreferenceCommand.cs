@@ -10,10 +10,6 @@ namespace Application.UserPreferences.Commands;
 /// </summary>
 public class CreateUserPreferenceCommand : IRequest<BaseResponse<UserPreferenceDto>>
 {
-    /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
 
     /// <summary>
     /// Gets or sets the preference key.

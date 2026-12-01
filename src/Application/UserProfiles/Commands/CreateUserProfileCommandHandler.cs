@@ -1,4 +1,5 @@
 #nullable enable
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.UserProfiles.Models;
 using Domain.Common;
@@ -16,16 +17,19 @@ public class CreateUserProfileCommandHandler : IRequestHandler<CreateUserProfile
 {
     private readonly IApplicationDbContext _context;
     private readonly IClockService _clockService;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateUserProfileCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
     /// <param name="clockService">The clock service for parsing dates.</param>
-    public CreateUserProfileCommandHandler(IApplicationDbContext context, IClockService clockService)
+    /// <param name="user">The current user accessor.</param>
+    public CreateUserProfileCommandHandler(IApplicationDbContext context, IClockService clockService, IUser user)
     {
         _context = context;
         _clockService = clockService;
+        _user = user;
     }
 
     /// <summary>
@@ -36,13 +40,14 @@ public class CreateUserProfileCommandHandler : IRequestHandler<CreateUserProfile
     /// <returns>The created user profile response.</returns>
     public async Task<BaseResponse<UserProfileDto>> Handle(CreateUserProfileCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId, cancellationToken);
+        var userId = _user.RequireUserId();
+        var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
         {
             return BaseResponse<UserProfileDto>.Fail("User does not exist.");
         }
 
-        var profileExists = await _context.UserProfiles.AnyAsync(p => p.UserId == request.UserId, cancellationToken);
+        var profileExists = await _context.UserProfiles.AnyAsync(p => p.UserId == userId, cancellationToken);
         if (profileExists)
         {
             return BaseResponse<UserProfileDto>.Fail("User profile already exists.");
@@ -56,7 +61,7 @@ public class CreateUserProfileCommandHandler : IRequestHandler<CreateUserProfile
 
         var profile = new UserProfile
         {
-            UserId = request.UserId,
+            UserId = userId,
             DisplayName = request.DisplayName?.Trim(),
             FirstName = request.FirstName?.Trim(),
             LastName = request.LastName?.Trim(),

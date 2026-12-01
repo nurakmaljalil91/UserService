@@ -23,7 +23,6 @@ public class CreateUserPreferenceCommandValidatorTests
     {
         var result = _validator.Validate(new CreateUserPreferenceCommand
         {
-            UserId = Guid.NewGuid(),
             Key = TimeZonePreference.Key,
             Value = value
         });
@@ -44,7 +43,6 @@ public class CreateUserPreferenceCommandValidatorTests
     {
         var result = _validator.Validate(new CreateUserPreferenceCommand
         {
-            UserId = Guid.NewGuid(),
             Key = TimeZonePreference.Key,
             Value = value
         });
@@ -61,7 +59,6 @@ public class CreateUserPreferenceCommandValidatorTests
     {
         var result = _validator.Validate(new CreateUserPreferenceCommand
         {
-            UserId = Guid.NewGuid(),
             Key = "ui.theme",
             Value = "UTC+7"
         });

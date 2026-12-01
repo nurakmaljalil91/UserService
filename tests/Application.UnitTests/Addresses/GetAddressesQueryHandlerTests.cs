@@ -25,7 +25,7 @@ public class GetAddressesQueryHandlerTests
             new Address { UserId = user.Id, Line1 = "456 Side" });
         await context.SaveChangesAsync();
 
-        var handler = new GetAddressesQueryHandler(context);
+        var handler = new GetAddressesQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetAddressesQuery
         {
@@ -40,10 +40,10 @@ public class GetAddressesQueryHandlerTests
     }
 
     /// <summary>
-    /// Ensures a user filter excludes other users' addresses.
+    /// Ensures only the current user's addresses are returned, whatever user filter is supplied.
     /// </summary>
     [Fact]
-    public async Task Handle_WithUserId_ReturnsOnlyThatUsersAddresses()
+    public async Task Handle_ReturnsOnlyCurrentUsersAddresses()
     {
         await using var context = TestDbContextFactory.Create();
         var user = CreateUser();
@@ -54,8 +54,8 @@ public class GetAddressesQueryHandlerTests
             new Address { User = otherUser, Line1 = "456 Side" });
         await context.SaveChangesAsync();
 
-        var handler = new GetAddressesQueryHandler(context);
-        var result = await handler.Handle(new GetAddressesQuery { UserId = user.Id }, CancellationToken.None);
+        var handler = new GetAddressesQueryHandler(context, new TestUser { UserId = user.Id });
+        var result = await handler.Handle(new GetAddressesQuery(), CancellationToken.None);
 
         Assert.True(result.Success);
         Assert.NotNull(result.Data);
@@ -72,6 +72,7 @@ public class GetAddressesQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

@@ -1,6 +1,7 @@
 #nullable enable
 using Application.Addresses.Models;
 using Application.Common.Exceptions;
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Domain.Common;
 using Mediator;
@@ -14,14 +15,17 @@ namespace Application.Addresses.Commands;
 public class UpdateAddressCommandHandler : IRequestHandler<UpdateAddressCommand, BaseResponse<AddressDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateAddressCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public UpdateAddressCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public UpdateAddressCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -32,7 +36,8 @@ public class UpdateAddressCommandHandler : IRequestHandler<UpdateAddressCommand,
     /// <returns>The updated address response.</returns>
     public async Task<BaseResponse<AddressDto>> Handle(UpdateAddressCommand request, CancellationToken cancellationToken)
     {
-        var address = await _context.Addresses.FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken);
+        var userId = _user.RequireUserId();
+        var address = await _context.Addresses.FirstOrDefaultAsync(a => a.Id == request.Id && a.UserId == userId, cancellationToken);
         if (address == null)
         {
             throw new NotFoundException(nameof(Domain.Entities.Address), request.Id.ToString());

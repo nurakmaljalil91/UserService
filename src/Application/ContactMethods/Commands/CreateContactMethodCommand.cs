@@ -10,10 +10,6 @@ namespace Application.ContactMethods.Commands;
 /// </summary>
 public class CreateContactMethodCommand : IRequest<BaseResponse<ContactMethodDto>>
 {
-    /// <summary>
-    /// Gets or sets the user identifier.
-    /// </summary>
-    public Guid UserId { get; set; }
 
     /// <summary>
     /// Gets or sets the contact method type.

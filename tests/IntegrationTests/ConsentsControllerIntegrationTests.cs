@@ -26,9 +26,9 @@ public class ConsentsControllerIntegrationTests : ApiTestBase
     [Fact]
     public async Task Consents_FullFlow_Works()
     {
-        using var client = await CreateAuthenticatedClientAsync();
-
-        var userId = await CreateUserAsync(client);
+        var authenticated = await CreateAuthenticatedClientWithUserAsync();
+        using var client = authenticated.Client;
+        var userId = authenticated.UserId;
 
         var listResponse = await client.GetAsync("/api/Consents?page=1&total=10");
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
@@ -38,7 +38,6 @@ public class ConsentsControllerIntegrationTests : ApiTestBase
 
         var createResponse = await client.PostAsJsonAsync("/api/Consents", new
         {
-            UserId = userId,
             Type = "terms",
             IsGranted = true,
             GrantedAt = "2026-01-01T00:00:00Z",
@@ -94,11 +93,10 @@ public class ConsentsControllerIntegrationTests : ApiTestBase
         using var client = authenticated.Client;
         var userId = authenticated.UserId;
 
-        var otherUserId = await CreateUserAsync(client);
+        using var otherClient = await CreateAuthenticatedClientAsync();
 
         var currentResponse = await client.PostAsJsonAsync("/api/Consents", new
         {
-            UserId = userId,
             Type = "terms",
             IsGranted = true,
             GrantedAt = "2026-01-01T00:00:00Z",
@@ -107,9 +105,8 @@ public class ConsentsControllerIntegrationTests : ApiTestBase
         });
         Assert.Equal(HttpStatusCode.Created, currentResponse.StatusCode);
 
-        var otherResponse = await client.PostAsJsonAsync("/api/Consents", new
+        var otherResponse = await otherClient.PostAsJsonAsync("/api/Consents", new
         {
-            UserId = otherUserId,
             Type = "marketing",
             IsGranted = false,
             GrantedAt = "2026-01-02T00:00:00Z",
@@ -127,26 +124,4 @@ public class ConsentsControllerIntegrationTests : ApiTestBase
         Assert.Equal(userId, payload.Data.Items!.First().UserId);
     }
 
-    /// <summary>
-    /// Creates a user for integration testing and returns the identifier.
-    /// </summary>
-    /// <param name="client">The HTTP client used to call the API.</param>
-    /// <returns>The created user identifier.</returns>
-    private static async Task<Guid> CreateUserAsync(HttpClient client)
-    {
-        var unique = Guid.NewGuid().ToString("N");
-        var createUserResponse = await client.PostAsJsonAsync("/api/Users", new
-        {
-            Username = $"consent-user-{unique}",
-            Email = $"consent-{unique}@example.com",
-            Password = "Integration123!"
-        });
-        Assert.Equal(HttpStatusCode.Created, createUserResponse.StatusCode);
-
-        var created = await ReadResponseAsync<BaseResponse<UserResponse>>(createUserResponse);
-        Assert.True(created.Success);
-        Assert.NotNull(created.Data);
-
-        return created.Data!.Id;
-    }
 }

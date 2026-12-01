@@ -21,8 +21,6 @@ public class CreateAddressCommandValidator : AbstractValidator<CreateAddressComm
     /// </summary>
     public CreateAddressCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("User id is required.");
 
         RuleFor(x => x.Line1)
             .NotEmpty().WithMessage("Address line1 is required.")

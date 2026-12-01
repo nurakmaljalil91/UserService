@@ -19,7 +19,7 @@ public class DeleteUserProfileCommandHandlerTests
     public async Task Handle_WhenProfileMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new DeleteUserProfileCommandHandler(context);
+        var handler = new DeleteUserProfileCommandHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var command = new DeleteUserProfileCommand
         {
@@ -42,7 +42,7 @@ public class DeleteUserProfileCommandHandlerTests
         context.UserProfiles.Add(profile);
         await context.SaveChangesAsync();
 
-        var handler = new DeleteUserProfileCommandHandler(context);
+        var handler = new DeleteUserProfileCommandHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new DeleteUserProfileCommand
         {
@@ -55,6 +55,27 @@ public class DeleteUserProfileCommandHandlerTests
     }
 
     /// <summary>
+    /// Ensures another user's profile cannot be deleted.
+    /// </summary>
+    [Fact]
+    public async Task Handle_OtherUsersProfile_ThrowsNotFoundAndKeepsIt()
+    {
+        await using var context = TestDbContextFactory.Create();
+        var owner = CreateUser();
+        var other = CreateUser();
+        var profile = new UserProfile { UserId = owner.Id };
+        context.Users.AddRange(owner, other);
+        context.UserProfiles.Add(profile);
+        await context.SaveChangesAsync();
+
+        var handler = new DeleteUserProfileCommandHandler(context, new TestUser { UserId = other.Id });
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            handler.Handle(new DeleteUserProfileCommand { Id = profile.Id }, CancellationToken.None));
+        Assert.Equal(1, await context.UserProfiles.CountAsync());
+    }
+
+    /// <summary>
     /// Creates a valid user entity for test scenarios.
     /// </summary>
     /// <returns>A configured <see cref="User"/> entity.</returns>
@@ -63,6 +84,7 @@ public class DeleteUserProfileCommandHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

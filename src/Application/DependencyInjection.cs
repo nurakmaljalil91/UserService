@@ -108,6 +108,7 @@ public static class DependencyInjection
         services.AddScoped<IRequestHandler<UpdateAddressCommand, BaseResponse<AddressDto>>, UpdateAddressCommandHandler>();
         services.AddScoped<IRequestHandler<DeleteAddressCommand, BaseResponse<string>>, DeleteAddressCommandHandler>();
         services.AddScoped<IRequestHandler<GetLanguagesQuery, BaseResponse<PaginatedEnumerable<LanguageDto>>>, GetLanguagesQueryHandler>();
+        services.AddScoped<IRequestHandler<GetMyLanguagesQuery, BaseResponse<PaginatedEnumerable<LanguageDto>>>, GetMyLanguagesQueryHandler>();
         services.AddScoped<IRequestHandler<GetLanguageByIdQuery, BaseResponse<LanguageDto>>, GetLanguageByIdQueryHandler>();
         services.AddScoped<IRequestHandler<CreateLanguageCommand, BaseResponse<LanguageDto>>, CreateLanguageCommandHandler>();
         services.AddScoped<IRequestHandler<UpdateLanguageCommand, BaseResponse<LanguageDto>>, UpdateLanguageCommandHandler>();
@@ -146,6 +147,8 @@ public static class DependencyInjection
         services.AddScoped<IRequestHandler<DeleteConsentCommand, BaseResponse<string>>, DeleteConsentCommandHandler>();
         services.AddScoped<IRequestHandler<GetContactMethodsQuery, BaseResponse<PaginatedEnumerable<ContactMethodDto>>>,
             GetContactMethodsQueryHandler>();
+        services.AddScoped<IRequestHandler<GetMyContactMethodsQuery, BaseResponse<PaginatedEnumerable<ContactMethodDto>>>,
+            GetMyContactMethodsQueryHandler>();
         services.AddScoped<IRequestHandler<GetContactMethodByIdQuery, BaseResponse<ContactMethodDto>>, GetContactMethodByIdQueryHandler>();
         services.AddScoped<IRequestHandler<CreateContactMethodCommand, BaseResponse<ContactMethodDto>>, CreateContactMethodCommandHandler>();
         services.AddScoped<IRequestHandler<UpdateContactMethodCommand, BaseResponse<ContactMethodDto>>, UpdateContactMethodCommandHandler>();

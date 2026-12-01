@@ -18,7 +18,7 @@ public class GetContactMethodByIdQueryHandlerTests
     public async Task Handle_WhenContactMethodMissing_ThrowsNotFoundException()
     {
         await using var context = TestDbContextFactory.Create();
-        var handler = new GetContactMethodByIdQueryHandler(context);
+        var handler = new GetContactMethodByIdQueryHandler(context, new TestUser { UserId = Guid.NewGuid() });
 
         var query = new GetContactMethodByIdQuery
         {
@@ -47,7 +47,7 @@ public class GetContactMethodByIdQueryHandlerTests
         context.ContactMethods.Add(contactMethod);
         await context.SaveChangesAsync();
 
-        var handler = new GetContactMethodByIdQueryHandler(context);
+        var handler = new GetContactMethodByIdQueryHandler(context, new TestUser { UserId = user.Id });
 
         var result = await handler.Handle(new GetContactMethodByIdQuery
         {
@@ -69,6 +69,7 @@ public class GetContactMethodByIdQueryHandlerTests
         var unique = Guid.NewGuid().ToString("N");
         return new User
         {
+            Id = Guid.NewGuid(),
             Username = $"user-{unique}",
             NormalizedUsername = $"USER-{unique}".ToUpperInvariant(),
             Email = $"user-{unique}@example.com",

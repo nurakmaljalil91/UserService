@@ -1,4 +1,5 @@
 #nullable enable
+using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.Consents.Models;
 using Domain.Common;
@@ -17,14 +18,17 @@ public class CreateConsentCommandHandler : IRequestHandler<CreateConsentCommand,
 {
     private const string InstantPatternText = "yyyy-MM-dd'T'HH:mm:ss'Z'";
     private readonly IApplicationDbContext _context;
+    private readonly IUser _user;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateConsentCommandHandler"/> class.
     /// </summary>
     /// <param name="context">The application database context.</param>
-    public CreateConsentCommandHandler(IApplicationDbContext context)
+    /// <param name="user">The current user accessor.</param>
+    public CreateConsentCommandHandler(IApplicationDbContext context, IUser user)
     {
         _context = context;
+        _user = user;
     }
 
     /// <summary>
@@ -35,7 +39,8 @@ public class CreateConsentCommandHandler : IRequestHandler<CreateConsentCommand,
     /// <returns>The created consent response.</returns>
     public async Task<BaseResponse<ConsentDto>> Handle(CreateConsentCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId, cancellationToken);
+        var userId = _user.RequireUserId();
+        var userExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
         if (!userExists)
         {
             return BaseResponse<ConsentDto>.Fail("User does not exist.");
@@ -50,7 +55,7 @@ public class CreateConsentCommandHandler : IRequestHandler<CreateConsentCommand,
 
         var consent = new Consent
         {
-            UserId = request.UserId,
+            UserId = userId,
             Type = type,
             IsGranted = request.IsGranted,
             GrantedAt = grantedAt,

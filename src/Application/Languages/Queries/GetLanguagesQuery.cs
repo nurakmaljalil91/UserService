@@ -12,8 +12,4 @@ namespace Application.Languages.Queries;
 /// </summary>
 public class GetLanguagesQuery : PaginatedRequest, IRequest<BaseResponse<PaginatedEnumerable<LanguageDto>>>
 {
-    /// <summary>
-    /// Gets or sets the user identifier to filter by.
-    /// </summary>
-    public Guid? UserId { get; set; }
 }

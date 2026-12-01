@@ -17,8 +17,6 @@ public class CreateConsentCommandValidator : AbstractValidator<CreateConsentComm
     /// </summary>
     public CreateConsentCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty().WithMessage("User id is required.");
 
         RuleFor(x => x.Type)
             .NotEmpty().WithMessage("Consent type is required.")
